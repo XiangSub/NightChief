@@ -3,14 +3,14 @@
 #           → GitHub Release 同时放 macOS 的 app 和 Windows 的 exe。
 #
 # 用法：bash 发布Mac.sh rc195 [--不推送] [--跳过测试] [--不上架]
-#   - Windows：总是附上一键启动文件 COCauto-Windows.cmd。启用了自动打包
+#   - Windows：总是附上一键启动文件 NightChief-Windows.cmd。启用了自动打包
 #     （存在 .github/workflows/windows.yml）时，还会等 GitHub 打好 Windows 压缩包，约 15~30 分钟。
 #     该有的文件都齐了才公开；缺一个就一直是草稿，别人看不到。
 #   - 等待途中断了没关系，之后补一句：bash 发布Mac.sh --完成上架 rc195
 #   - 更新说明可用 COC_RELEASE_NOTES 指定一个文本文件；不写就用提交说明。
 #   - 工作区里尚未提交的改动会和版本号一起提交（提交说明可用 COC_RELEASE_MSG 指定）。
-#   - 旧版 /Applications/COCauto.app 备份到 ~/Library/Application Support/COCauto/回滚/，只保留最近 3 个。
-#   - COCauto 正在运行时拒绝替换（避免用户跑着的旧进程和新文件混用）。
+#   - 旧版 /Applications/NightChief.app 备份到 ~/Library/Application Support/COCauto/回滚/，只保留最近 3 个。
+#   - NightChief 正在运行时拒绝替换（避免用户跑着的旧进程和新文件混用）。
 #     设了 COC_STOP_APP_CMD（怎么停）就先打包、装之前才停；COC_START_APP_CMD（怎么开）装完马上重开。
 #     这样挂机只停十几秒，不用从测试、打包开始就停着（12/18 一天发二十多版，光停机就一个半小时）。
 # 回滚：bash 发布Mac.sh --回滚 [rc194]（不写版本号就用最新的备份）。
@@ -18,7 +18,8 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")" && pwd)"
 PYTHON="${COC_MAC_PYTHON:-/Users/xiang/Documents/codex.task/coc/.venv-coc/bin/python}"
-APP="/Applications/COCauto.app"
+APP="/Applications/NightChief.app"
+OLD_APP="/Applications/COCauto.app"      # rc403 以前的名字，装新版时收进回滚
 ROLLBACK_DIR="${HOME}/Library/Application Support/COCauto/回滚"
 BUILD_ROOT="${COC_MAC_BUILD_ROOT:-${TMPDIR:-/tmp}/cocauto-build}"
 KEEP=3
@@ -26,27 +27,33 @@ KEEP=3
 die() { echo "错误：$*" >&2; exit 1; }
 step() { echo; echo "==> $*"; }
 
-app_running() { pgrep -f "${APP}/Contents/MacOS/COCauto" >/dev/null 2>&1; }
+app_running() { pgrep -f "^/Applications/(NightChief|COCauto)\.app/Contents/MacOS/" >/dev/null 2>&1; }
 
 installed_ver() { cat "${APP}/Contents/Resources/版本号.txt" 2>/dev/null || echo "未知"; }
 
+main_bin() { echo "${APP}/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "${APP}/Contents/Info.plist")"; }
+
+list_backups() { ls -1dt "${ROLLBACK_DIR}"/NightChief_*.app "${ROLLBACK_DIR}"/COCauto_*.app 2>/dev/null || true; }
+
 backup_current() {
-    [[ -d "${APP}" ]] || return 0
+    local FROM="${APP}"
+    [[ -d "${FROM}" ]] || FROM="${OLD_APP}"
+    [[ -d "${FROM}" ]] || return 0
     mkdir -p "${ROLLBACK_DIR}"
-    local VER; VER="$(installed_ver)"
-    local DEST="${ROLLBACK_DIR}/COCauto_${VER}.app"
+    local VER; VER="$(cat "${FROM}/Contents/Resources/版本号.txt" 2>/dev/null || echo "未知")"
+    local DEST="${ROLLBACK_DIR}/$(basename "${FROM}" .app)_${VER}.app"
     rm -rf "${DEST}"
-    ditto "${APP}" "${DEST}"
+    ditto "${FROM}" "${DEST}"
     echo "已备份旧版 ${VER} → ${DEST}"
     # 只保留最近几个
-    ls -1dt "${ROLLBACK_DIR}"/COCauto_*.app 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r OLD; do
+    list_backups | tail -n +$((KEEP + 1)) | while read -r OLD; do
         rm -rf "${OLD}"; echo "删除过旧备份 ${OLD}"
     done
 }
 
 self_check() {
     local REPORT="${BUILD_ROOT}/自检_$(installed_ver).txt"
-    "${APP}/Contents/MacOS/COCauto" --自检 "${REPORT}" >/dev/null 2>&1 || true
+    "$(main_bin)" --自检 "${REPORT}" >/dev/null 2>&1 || true
     tail -n 8 "${REPORT}" 2>/dev/null || true
     grep -q "全部通过" "${REPORT}" 2>/dev/null || die "自检未全部通过，报告：${REPORT}"
 }
@@ -64,8 +71,10 @@ release_notes() {
 
 | 系统 | 文件 | 怎么装 |
 |---|---|---|
-| 🍎 macOS（Apple 芯片） | `COCauto-macOS-….zip` | 解压，把 `COCauto.app` 拖进「应用程序」。第一次打开若提示无法验证开发者，到「系统设置 → 隐私与安全性」点「仍要打开」 |
-| 🪟 Windows 10 / 11（测试中） | `COCauto-Windows.cmd` | 双击，自动装好最新版并在桌面放图标；没有现成的包时会在你的电脑上打一个 exe（约 10～20 分钟） |
+| 🍎 macOS（Apple 芯片） | `NightChief-macOS-….zip` | 解压，把 `NightChief.app` 拖进「应用程序」。第一次打开若提示无法验证开发者，到「系统设置 → 隐私与安全性」点「仍要打开」 |
+| 🪟 Windows 10 / 11（测试中） | `NightChief-Windows.cmd` | 双击，自动装好最新版并在桌面放图标；没有现成的包时会在你的电脑上打一个 exe（约 10～20 分钟） |
+
+`COCauto-` 开头的是同一个程序，给改名前的旧版自动更新用，不用下载。
 
 macOS 版每次都在 BlueStacks 上实打过再发布。Windows 版还没有在真实电脑上完整实测，遇到问题请到 Issues 反馈。
 
@@ -77,8 +86,8 @@ NOTES
 finish_release() {
     local TAG="$1" NAMES
     NAMES="$(gh release view "${TAG}" --json assets --jq '.assets[] | select(.size > 0) | .name')"
-    local WANT WANTS=("COCauto-macOS-.*\.zip" "COCauto-macOS-.*\.zip\.sha256" "COCauto-Windows\.cmd")
-    if windows_ci; then WANTS+=("COCauto-Windows-.*\.zip" "COCauto-Windows-.*\.zip\.sha256"); fi
+    local WANT WANTS=("NightChief-macOS-.*\.zip" "NightChief-macOS-.*\.zip\.sha256" "NightChief-Windows\.cmd" "COCauto-macOS-.*\.zip" "COCauto-macOS-.*\.zip\.sha256" "COCauto-Windows\.cmd")
+    if windows_ci; then WANTS+=("NightChief-Windows-.*\.zip" "NightChief-Windows-.*\.zip\.sha256"); fi
     for WANT in "${WANTS[@]}"; do
         grep -Eq "^${WANT}$" <<<"${NAMES}" || { echo "还缺：${WANT}"; return 1; }
     done
@@ -114,8 +123,8 @@ fi
 
 # ------------------------------------------------------------ 回滚
 if [[ "${1:-}" == "--回滚" ]]; then
-    app_running && die "COCauto 正在运行，请先退出再回滚"
-    if [[ -n "${2:-}" ]]; then SRC="${ROLLBACK_DIR}/COCauto_$2.app"; else SRC="$(ls -1dt "${ROLLBACK_DIR}"/COCauto_*.app 2>/dev/null | head -1)"; fi
+    app_running && die "NightChief 正在运行，请先退出再回滚"
+    if [[ -n "${2:-}" ]]; then SRC="$(list_backups | grep -E "/(NightChief|COCauto)_$2\.app$" | head -1 || true)"; else SRC="$(list_backups | head -1 || true)"; fi
     [[ -d "${SRC}" ]] || die "找不到回滚包：${SRC:-（回滚目录为空）}"
     step "回滚到 ${SRC}"
     rm -rf "${APP}"
@@ -144,7 +153,7 @@ done
 [[ -x "${PYTHON}" ]] || die "找不到 Python：${PYTHON}"
 cd "${REPO_ROOT}"
 if app_running && [[ -z "${COC_STOP_APP_CMD:-}" ]]; then
-    die "COCauto 正在运行，请先退出（替换运行中的 App 会让旧进程读到新文件）"
+    die "NightChief 正在运行，请先退出（替换运行中的 App 会让旧进程读到新文件）"
 fi
 if [[ ${DO_RELEASE} -eq 1 ]]; then
     gh auth status >/dev/null 2>&1 || die "GitHub 还没登录（gh auth login），或加 --不上架 只装本机"
@@ -189,7 +198,7 @@ step "打包"
 rm -rf "${BUILD_ROOT}/work" "${BUILD_ROOT}/dist"
 COC_MAC_PYTHON="${PYTHON}" COC_MAC_BUILD_ROOT="${BUILD_ROOT}" bash 打包Mac应用.sh > "${BUILD_ROOT}.log" 2>&1 \
     || { tail -n 30 "${BUILD_ROOT}.log"; die "打包失败，日志：${BUILD_ROOT}.log"; }
-[[ -d "${BUILD_ROOT}/dist/COCauto.app" ]] || die "打包输出缺失"
+[[ -d "${BUILD_ROOT}/dist/NightChief.app" ]] || die "打包输出缺失"
 
 if app_running && [[ -n "${COC_STOP_APP_CMD:-}" ]]; then
     step "停挂机（装新版前才停）"
@@ -197,10 +206,11 @@ if app_running && [[ -n "${COC_STOP_APP_CMD:-}" ]]; then
 fi
 
 step "安装"
-app_running && die "COCauto 在打包期间被打开了，请退出后重跑（已提交，可加 --跳过测试 --不推送）"
+app_running && die "NightChief 在打包期间被打开了，请退出后重跑（已提交，可加 --跳过测试 --不推送）"
 backup_current
 rm -rf "${APP}"
-ditto "${BUILD_ROOT}/dist/COCauto.app" "${APP}"
+ditto "${BUILD_ROOT}/dist/NightChief.app" "${APP}"
+if [[ -d "${OLD_APP}" ]]; then rm -rf "${OLD_APP}"; echo "旧名字的 ${OLD_APP} 已收进回滚"; fi
 
 step "自检"
 self_check
@@ -215,19 +225,24 @@ if [[ ${DO_RELEASE} -eq 1 ]]; then
     step "上架 GitHub Release（macOS + Windows）"
     DAY="$(date +%Y-%m-%d)"
     TAG="v${DAY//-/.}-${VER}"
-    ZIP="COCauto-macOS-${DAY}-${VER}.zip"
-    git tag -a "${TAG}" -m "COCauto ${TAG}"
+    ZIP="NightChief-macOS-${DAY}-${VER}.zip"
+    OLD_ZIP="COCauto-macOS-${DAY}-${VER}.zip"
+    git tag -a "${TAG}" -m "NightChief ${TAG}"
     release_notes > "${BUILD_ROOT}/release_notes.md"
     # 先推标签让 Windows 那边开工，再建草稿；草稿几秒就好，Windows 打包要十几分钟。
     git push -q origin "${TAG}"
-    gh release create "${TAG}" --draft --verify-tag --title "COCauto ${TAG}" --notes-file "${BUILD_ROOT}/release_notes.md" >/dev/null
+    gh release create "${TAG}" --draft --verify-tag --title "NightChief 夜班首领 ${TAG}" --notes-file "${BUILD_ROOT}/release_notes.md" >/dev/null
     (
         cd "${BUILD_ROOT}"
-        rm -f "${ZIP}" "${ZIP}.sha256"
+        rm -f "${ZIP}" "${ZIP}.sha256" "${OLD_ZIP}" "${OLD_ZIP}.sha256"
         # 用刚打好的包，不用 /Applications 里的：后者一启动就可能被系统加上标记。
-        ditto -c -k --sequesterRsrc --keepParent dist/COCauto.app "${ZIP}"
+        ditto -c -k --sequesterRsrc --keepParent dist/NightChief.app "${ZIP}"
         shasum -a 256 "${ZIP}" > "${ZIP}.sha256"
-        gh release upload "${TAG}" "${ZIP}" "${ZIP}.sha256" "${REPO_ROOT}/COCauto-Windows.cmd" --clobber -R xiang0825/COCauto
+        # rc403 以前的版本只认 COCauto 开头的包：同一个包用旧名字再放一份，他们才收得到更新。
+        ln -f "${ZIP}" "${OLD_ZIP}"
+        shasum -a 256 "${OLD_ZIP}" > "${OLD_ZIP}.sha256"
+        gh release upload "${TAG}" "${ZIP}" "${ZIP}.sha256" "${OLD_ZIP}" "${OLD_ZIP}.sha256" \
+            "${REPO_ROOT}/NightChief-Windows.cmd" "${REPO_ROOT}/COCauto-Windows.cmd" --clobber -R xiang0825/NightChief
     )
     echo "macOS 包和 Windows 一键启动文件已传到草稿：${ZIP}"
     if windows_ci; then wait_windows "${TAG}"; fi

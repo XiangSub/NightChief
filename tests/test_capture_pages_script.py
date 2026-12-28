@@ -26,6 +26,6 @@ def test_脚本只截图不点击():
 
 
 def test_程序在运行时拒绝采集(monkeypatch):
-    monkeypatch.setattr(采集, "COCauto在运行", lambda: True)
+    monkeypatch.setattr(采集, "挂机在运行", lambda: True)
     monkeypatch.setattr(采集, "截图", lambda: 1 / 0)
     assert 采集.主程序(1) == 1

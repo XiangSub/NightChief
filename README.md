@@ -1,26 +1,30 @@
 <div align="center">
 
-<img src="docs/图片/logo.png" width="104" alt="COCauto 图标">
+<img src="docs/图片/logo.png" width="104" alt="NightChief 夜班首领 图标">
 
-# COCauto · 城控
+# NightChief 夜班首领
 
-**挂在电脑上，自动帮你打《部落冲突》**<br>
-找对手、下兵、放技能、收资源、派工人，你只要打勾，再按开始。
+### 部落冲突（COC）自动挂机脚本 · Clash of Clans bot for Mac & Windows
 
-[![最新版本](https://img.shields.io/github/v/release/xiang0825/COCauto?label=最新版本&color=f59e0b&style=flat-square)](https://github.com/xiang0825/COCauto/releases/latest)
-[![下载次数](https://img.shields.io/github/downloads/xiang0825/COCauto/total?label=下载&color=22c55e&style=flat-square)](https://github.com/xiang0825/COCauto/releases)
+**你睡觉，它替你当首领**<br>
+自动找对手、下兵、放技能、收资源、派工人、刷墙。你只要打勾，再按开始。
+
+[![最新版本](https://img.shields.io/github/v/release/xiang0825/NightChief?label=最新版本&color=f59e0b&style=flat-square)](https://github.com/xiang0825/NightChief/releases/latest)
+[![下载次数](https://img.shields.io/github/downloads/xiang0825/NightChief/total?label=下载&color=22c55e&style=flat-square)](https://github.com/xiang0825/NightChief/releases)
 ![平台](https://img.shields.io/badge/平台-macOS%20%7C%20Windows-3b82f6?style=flat-square)
 ![价格](https://img.shields.io/badge/价格-免费-64748b?style=flat-square)
 
-[**⬇️ 下载**](#️-下载) · [**三步上手**](#-三步上手) · [能做什么](#-它会帮你做什么) · [常见问题](#-常见问题) · [使用说明](docs/使用说明.md) · [更新日志](docs/更新日志.md)
+[**⬇️ 下载**](#️-下载) · [**三步上手**](#-三步上手) · [能做什么](#-它会帮你做什么) · [常见问题](#-常见问题) · [使用说明](docs/使用说明.md) · [更新日志](docs/更新日志.md) · [**English**](README.en.md)
 
 <br>
 
-<img src="docs/图片/演示-自动进攻.webp" width="900" alt="动画：程序自己找对手、放闪电、下兵、放英雄技能，直到打完">
+<img src="docs/图片/演示-自动进攻.webp" width="900" alt="部落冲突自动进攻演示：NightChief 自己找对手、放闪电、下兵、放英雄技能，直到打完">
 
 <sub>真实录像，已加速，名字已遮住。全程没有人碰鼠标。</sub>
 
 </div>
+
+**NightChief 夜班首领**（原名 COCauto）是一款免费的《部落冲突》电脑挂机助手：在 Mac 或 Windows 上配合安卓模拟器（BlueStacks、MuMu）使用，自动打资源、自动进攻、自动升级、夜世界和多账号轮流跑。不用 Root，不改游戏文件，只看画面、点屏幕。
 
 > [!WARNING]
 > 自动化操作违反游戏的服务条款，**账号有被封的风险**，请自行承担。本项目仅供学习研究，与 Supercell 无关。详见[免责声明](docs/法律声明/免责声明.md)。
@@ -31,8 +35,8 @@
 <img src="docs/图片/演示-三步上手.webp" width="900" alt="动画：勾上要做的事，按开始，回来看成绩">
 </div>
 
-1. **装好两样东西**：[COCauto](#️-下载) 和安卓模拟器（Mac 用 [BlueStacks Air](https://www.bluestacks.com/mac)，Windows 用 MuMu 或 BlueStacks），然后在模拟器里登录游戏。
-2. **打开 COCauto，勾上要做的事**。第一次只勾「主世界 → 刷资源」就好。
+1. **装好两样东西**：[NightChief](#️-下载) 和安卓模拟器（Mac 用 [BlueStacks Air](https://www.bluestacks.com/mac)，Windows 用 MuMu 或 BlueStacks），然后在模拟器里登录游戏。
+2. **打开 NightChief，勾上要做的事**。第一次只勾「主世界 → 刷资源」就好。
 3. **按「开始」**（或键盘 **F1**）。想停一下按 **F2**。
 
 先看它打两三场，没问题再放着挂机。连不上模拟器时，到「设置 → 模拟器」点「一键检测并连接」。
@@ -41,15 +45,15 @@
 
 | 你的电脑 | 点这里下载 | 怎么装 |
 |---|---|---|
-| 🍎 **Mac**（M1 或更新的芯片） | [最新版本页面](https://github.com/xiang0825/COCauto/releases/latest) → `COCauto-macOS-….zip` | 解压，把 `COCauto.app` 拖进「应用程序」 |
-| 🪟 **Windows** 10 / 11（测试中） | [`COCauto-Windows.cmd`](https://github.com/xiang0825/COCauto/releases/latest/download/COCauto-Windows.cmd) | 双击，自动装好，桌面会多一个图标 |
+| 🍎 **Mac**（M1 或更新的芯片） | [最新版本页面](https://github.com/xiang0825/NightChief/releases/latest) → `NightChief-macOS-….zip` | 解压，把 `NightChief.app` 拖进「应用程序」 |
+| 🪟 **Windows** 10 / 11（测试中） | [`NightChief-Windows.cmd`](https://github.com/xiang0825/NightChief/releases/latest/download/NightChief-Windows.cmd) | 双击，自动装好，桌面会多一个图标 |
 
 <details>
 <summary><b>Mac 第一次打开，提示「无法验证开发者」怎么办？</b></summary>
 
 <br>
 
-到「系统设置 → 隐私与安全性」，往下找到 COCauto，点「仍要打开」。只需要做一次。
+到「系统设置 → 隐私与安全性」，往下找到 NightChief，点「仍要打开」。只需要做一次。
 
 </details>
 
@@ -61,7 +65,7 @@
 - 有现成的 Windows 包就直接下载安装；没有就在你的电脑上自动打一个，约 10～20 分钟，需要 5 GB 空间，临时文件用完会删掉。
 - 弹出蓝色安全提示时，点「更多信息 → 仍要运行」。
 - 以后双击桌面图标就行，有新版会先问你。更新只换程序，设置和记录都不动。
-- Windows 版还没有在真实电脑上完整测过，遇到问题欢迎到 [Issues](https://github.com/xiang0825/COCauto/issues) 告诉我。
+- Windows 版还没有在真实电脑上完整测过，遇到问题欢迎到 [Issues](https://github.com/xiang0825/NightChief/issues) 告诉我。
 
 </details>
 
@@ -180,6 +184,15 @@
 ## ❓ 常见问题
 
 <details>
+<summary><b>我装的是 COCauto，要重新装吗？</b></summary>
+
+<br>
+
+不用。旧版会照常提示更新，更新后就是 NightChief，设置和记录都还在。旧网址也会自动跳过来。
+
+</details>
+
+<details>
 <summary><b>会不会把我的资源花光？</b></summary>
 
 <br>
@@ -242,7 +255,7 @@
 
 </details>
 
-还有问题？看[使用说明](docs/使用说明.md)，或者到 [Issues](https://github.com/xiang0825/COCauto/issues) 问。
+还有问题？看[使用说明](docs/使用说明.md)，或者到 [Issues](https://github.com/xiang0825/NightChief/issues) 问。
 
 ## 🛠️ 给开发者
 

@@ -1,21 +1,21 @@
 @echo off
-rem COCauto one-click launcher for Windows. Just double-click this file.
+rem NightChief one-click launcher for Windows. Just double-click this file.
 setlocal
-title COCauto
+title NightChief
 chcp 65001 >nul
 set "COC_SELF=%~f0"
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:COC_SELF,[Text.Encoding]::UTF8);Invoke-Expression $t.Substring($t.LastIndexOf('#==PS==')+7)"
 exit /b %errorlevel%
 #==PS==
-# COCauto Windows 一键启动
+# NightChief Windows 一键启动
 #
 # 双击本文件：找最新版 → 下载（没有现成的包就在这台电脑上打一个 exe）→ 装好 → 打开。
-# 装在 %LOCALAPPDATA%\COCauto，桌面会出现 COCauto 图标；以后双击图标，有新版会先问要不要更新。
+# 装在 %LOCALAPPDATA%\COCauto，桌面会出现 NightChief 图标；以后双击图标，有新版会先问要不要更新。
 # 更新只换程序，设置和数据库（数据库、数据集文件夹）不动；旧程序留在“旧版”文件夹。
 #
 # 要兼容 Windows 自带的 PowerShell 5.1：不能用 ?: 、?? 、&& 这些新语法。
 $ErrorActionPreference = 'Stop'
-$Repo = 'xiang0825/COCauto'
+$Repo = 'xiang0825/NightChief'      # 原名 xiang0825/COCauto
 $ExeName = '部落冲突.exe'
 $AppDir = '部落冲突'
 $Root = $env:COC_INSTALL_DIR
@@ -35,7 +35,7 @@ function Get-Rc([string]$Text) {
 function Open-Url([string]$Url, [bool]$Follow) {
     $q = [Net.HttpWebRequest]::Create($Url)
     $q.AllowAutoRedirect = $Follow
-    $q.UserAgent = 'COCauto-launcher'
+    $q.UserAgent = 'NightChief-launcher'
     $q.Timeout = 10000
     $q.ReadWriteTimeout = 10000
     return $q.GetResponse()
@@ -99,7 +99,7 @@ function Get-LatestPackage {
     # 现成的 Windows 包；没有就返回 $null。文件名由标签推出来，和发布脚本一致。
     $tag = Get-LatestTag
     if ($tag -notmatch '^v(\d{4})\.(\d{2})\.(\d{2})-(rc\d+)$') { return $null }
-    $name = "COCauto-Windows-$($Matches[1])-$($Matches[2])-$($Matches[3])-$($Matches[4]).zip"
+    $name = "NightChief-Windows-$($Matches[1])-$($Matches[2])-$($Matches[3])-$($Matches[4]).zip"
     $url = "https://github.com/$Repo/releases/download/$tag/$name"
     try { $sha = ((Get-Text "$url.sha256").Trim() -split '\s+')[0] } catch { return $null }
     if ($sha -notmatch '^[0-9a-fA-F]{64}$') { return $null }
@@ -136,7 +136,7 @@ function Test-OtherCopyRunning {
 }
 
 function Start-App {
-    if (Test-OtherCopyRunning) { throw '另一个文件夹里的旧版 COCauto 还开着，请先关掉它，再双击桌面的 COCauto' }
+    if (Test-OtherCopyRunning) { throw '另一个文件夹里的旧版 NightChief 还开着，请先关掉它，再双击桌面的 NightChief' }
     Open-App
 }
 
@@ -194,7 +194,7 @@ function Install-App([string]$Stage) {
     }
     Say '检查新程序能不能正常运行…'
     Assert-SelfTest (Invoke-SelfTest $Stage)
-    if (Test-Running) { throw '请先关闭正在运行的 COCauto，再重新双击' }
+    if (Test-Running) { throw '请先关闭正在运行的 NightChief，再重新双击' }
     $old = New-EmptyDir (Join-Path $Root '旧版')
     $moved = @()
     try {
@@ -288,17 +288,19 @@ function Install-FromSource([int]$Rc) {
 function Set-Shortcut {
     # 图标指向安装目录里的这份启动文件，所以每次打开都会顺便看有没有新版。
     try {
-        $here = Join-Path $Root 'COCauto.cmd'
+        $here = Join-Path $Root 'NightChief.cmd'
         if ($env:COC_SELF -and ($env:COC_SELF -ne $here)) { Copy-Item -LiteralPath $env:COC_SELF -Destination $here -Force }
-        $ico = Join-Path $Root 'COCauto.ico'
+        $ico = Join-Path $Root 'NightChief.ico'
         Copy-Item -LiteralPath (Join-Path $Root '_internal/城控.ico') -Destination $ico -Force
         $shell = New-Object -ComObject WScript.Shell
-        $link = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'COCauto.lnk'))
+        $link = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'NightChief.lnk'))
         $link.TargetPath = $here
         $link.WorkingDirectory = $Root
         $link.IconLocation = $ico
         $link.Save()
-        Say '桌面已放好 COCauto 图标，以后双击它就行。' 'Green'
+        # 改名前放的旧图标收掉，免得桌面有两个
+        Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Desktop')) 'COCauto.lnk') -Force -ErrorAction SilentlyContinue
+        Say '桌面已放好 NightChief 图标，以后双击它就行。' 'Green'
     } catch { Say "桌面图标没放成（不影响使用）：$_" 'Yellow' }
 }
 

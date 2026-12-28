@@ -37,7 +37,7 @@ def 验收(程序: Path):
         raise ValueError("归档中残留回传模块")
     with 程序.open("rb") as f:
         摘要 = hashlib.file_digest(f, "sha256").hexdigest()
-    with tempfile.TemporaryDirectory(prefix="COCauto 验收 ") as 工作区:
+    with tempfile.TemporaryDirectory(prefix="NightChief 验收 ") as 工作区:
         根 = Path(工作区)
         环境 = dict(os.environ, COC_SELFTEST_NO_DEVICE="1", QT_QPA_PLATFORM="offscreen",
                   COCAUTO_DATA_ROOT=工作区, COCAUTO_DB_PATH=str(根 / "test.db"), COCAUTO_ACCOUNT_ID="")

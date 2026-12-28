@@ -3,7 +3,7 @@
 rc250 以前阵容战绩按「选了哪套」记：选中的那套配不出来时，游戏里打的还是上一套，
 战绩却记到了新选的那套上。这个脚本按每场兵栏里真实的兵种重新归类、重新统计。
 
-用法（COCauto 必须先退出；默认只看不改）：
+用法（挂机程序必须先退出；默认只看不改）：
     python scripts/按战斗档案重建阵容学习.py --从 "2026-12-14 12:00"
     python scripts/按战斗档案重建阵容学习.py --从 "2026-12-14 12:00" --写入
 
@@ -64,8 +64,8 @@ def main() -> int:
     if not 参数.写入:
         print("（只看不改；确认后加 --写入）")
         return 0
-    if subprocess.run(["pgrep", "-x", "COCauto"], capture_output=True).returncode == 0:
-        print("COCauto 还在运行，先退出再写入。")
+    if subprocess.run(["pgrep", "-x", "NightChief|COCauto"], capture_output=True).returncode == 0:
+        print("挂机程序还在运行，先退出再写入。")
         return 1
     from 数据库.任务数据库 import 任务数据库
 

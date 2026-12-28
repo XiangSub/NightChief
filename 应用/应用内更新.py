@@ -28,7 +28,7 @@ import urllib.error
 import urllib.request
 import zipfile
 
-from 工具包 import 运行路径
+from 工具包 import 名字, 运行路径
 from 工具包.更新检查器 import 版本发布, 构建TLS上下文, 构造候选下载地址, _版本序号
 
 最大文件数 = 10_000
@@ -37,7 +37,8 @@ from 工具包.更新检查器 import 版本发布, 构建TLS上下文, 构造�
 下载块字节 = 256 * 1024
 下载超时秒 = 30.0
 最大重试次数 = 3
-_Windows脚本远端地址 = "https://raw.githubusercontent.com/xiang0825/COCauto/main/COCauto-Windows.cmd"
+_Windows脚本名 = f"{名字.英文名}-Windows.cmd"
+_Windows脚本远端地址 = f"https://raw.githubusercontent.com/{名字.仓库}/main/{_Windows脚本名}"
 
 
 class 更新错误(RuntimeError):
@@ -116,25 +117,25 @@ def 定位或下载Windows更新脚本(
     暂存目录: str | Path | None = None,
     超时秒: float = 15.0,
 ) -> Path:
-    """优先复用本机同级/父级的 COCauto-Windows.cmd，不存在时从官方仓库（含镜像兜底）下载到暂存目录。"""
+    """优先复用本机同级/父级的 NightChief-Windows.cmd，不存在时从官方仓库（含镜像兜底）下载到暂存目录。"""
     可执行 = Path(当前可执行路径 or sys.executable).resolve()
     候选局部路径 = [
-        可执行.parent / "COCauto-Windows.cmd",
-        可执行.parent.parent / "COCauto-Windows.cmd",
-        Path.cwd() / "COCauto-Windows.cmd",
+        可执行.parent / _Windows脚本名,
+        可执行.parent.parent / _Windows脚本名,
+        Path.cwd() / _Windows脚本名,
     ]
     for 候选 in 候选局部路径:
         if 候选.is_file() and 候选.stat().st_size > 100:
             return 候选
 
-    目标 = Path(暂存目录 or 更新暂存根目录(创建=True)) / "COCauto-Windows.cmd"
+    目标 = Path(暂存目录 or 更新暂存根目录(创建=True)) / _Windows脚本名
     目标.parent.mkdir(parents=True, exist_ok=True)
     tls = 构建TLS上下文()
     最后错误: Exception | None = None
     for 候选地址 in 构造候选下载地址(_Windows脚本远端地址):
         请求 = urllib.request.Request(
             候选地址,
-            headers={"User-Agent": "COCauto-desktop-updater"},
+            headers={"User-Agent": f"{名字.英文名}-desktop-updater"},
         )
         try:
             try:
@@ -144,7 +145,7 @@ def 定位或下载Windows更新脚本(
             with 响应对象 as 响应:
                 内容 = 响应.read(256 * 1024)
             文本 = 内容.decode("utf-8", errors="ignore")
-            if "COCauto" not in 文本 or "xiang0825/COCauto" not in 文本:
+            if 名字.英文名 not in 文本 or 名字.仓库 not in 文本:
                 raise 更新错误("下载到的 Windows 更新脚本校验不通过")
             目标.write_bytes(内容)
             return 目标
@@ -162,7 +163,7 @@ def 启动Windows脚本自更新(
     当前可执行路径: str | Path | None = None,
     平台: str | None = None,
 ) -> Path:
-    """在主程序退出后弹出可见更新窗口运行官方 COCauto-Windows.cmd，彻底杜绝隐形闪退。"""
+    """在主程序退出后弹出可见更新窗口运行官方 NightChief-Windows.cmd，彻底杜绝隐形闪退。"""
     目标平台 = (平台 or sys.platform).lower()
     if 目标平台 != "win32":
         raise 更新错误(f"当前平台不支持 Windows 脚本自更新：{目标平台}")
@@ -175,17 +176,17 @@ def 启动Windows脚本自更新(
     引导内容 = (
         "@echo off\r\n"
         "chcp 65001 >nul\r\n"
-        "title COCauto 自动更新\r\n"
-        "echo [COCauto] 正在等待主程序退出...\r\n"
+        "title NightChief 自动更新\r\n"
+        "echo [NightChief] 正在等待主程序退出...\r\n"
         f'powershell.exe -NoLogo -NoProfile -Command "for($i=0;$i -lt 120;$i++){{if(-not(Get-Process -Id {pid} -ErrorAction SilentlyContinue)){{break}};Start-Sleep -Milliseconds 500}}"\r\n'
         "timeout /t 1 /nobreak >nul\r\n"
         f"{安装目录行}"
         'set "COC_AUTO_UPDATE=1"\r\n'
-        f'echo [COCauto] 正在启动官方更新脚本：{str(脚本)}\r\n'
+        f'echo [NightChief] 正在启动官方更新脚本：{str(脚本)}\r\n'
         f'call "{str(脚本)}"\r\n'
         "if errorlevel 1 (\r\n"
         "    echo.\r\n"
-        "    echo [COCauto] 自动更新未完成，请截图上述错误信息。\r\n"
+        "    echo [NightChief] 自动更新未完成，请截图上述错误信息。\r\n"
         "    pause\r\n"
         ")\r\n"
     )
@@ -228,7 +229,7 @@ def 断点下载文件(
             if 取消事件 is not None and 取消事件.is_set():
                 raise 更新错误("用户已取消下载（已保留断点，下次可续传）")
             已有字节 = 暂存路径.stat().st_size if 暂存路径.is_file() else 0
-            请求头 = {"User-Agent": "COCauto-desktop-updater"}
+            请求头 = {"User-Agent": f"{名字.英文名}-desktop-updater"}
             if 已有字节 > 0:
                 请求头["Range"] = f"bytes={已有字节}-"
             请求 = urllib.request.Request(候选地址, headers=请求头)
@@ -369,11 +370,12 @@ def 校验解压载荷(载荷根目录: Path, 期望版本: str, *, 平台: str 
 
     if 目标平台 == "darwin":
         应用包 = next(
-            (路径 for 路径 in (载荷根目录 / "COCauto.app", *载荷根目录.glob("*.app")) if 路径.is_dir()),
+            (路径 for 路径 in (载荷根目录 / f"{名字.英文名}.app", *载荷根目录.glob("*.app")) if 路径.is_dir()),
             None,
         )
-        if 应用包 is None or not (应用包 / "Contents" / "MacOS" / "COCauto").is_file():
-            raise 更新错误("macOS 更新包结构不完整（缺少 COCauto.app 主程序）")
+        主程序们 = (名字.英文名, 名字.旧名)
+        if 应用包 is None or not any((应用包 / "Contents" / "MacOS" / 名).is_file() for 名 in 主程序们):
+            raise 更新错误(f"macOS 更新包结构不完整（缺少 {名字.英文名}.app 主程序）")
         版本文件 = 应用包 / "Contents" / "Resources" / "版本号.txt"
         if not 版本文件.is_file():
             版本文件 = 应用包 / "Contents" / "Frameworks" / "版本号.txt"
@@ -532,10 +534,14 @@ def 生成Mac替换脚本(
     import shlex
 
     日志路径 = 日志文件 or (更新暂存根目录(创建=False) / "last-update.log")
+    # 从改名前装的（COCauto.app）更新时，顺便换成新名字；用户自己改过名的照旧。
+    旧包名 = f"{名字.旧名}.app"
+    新位置 = 应用包路径.with_name(f"{名字.英文名}.app") if 应用包路径.name == 旧包名 else 应用包路径
     内容 = f"""#!/bin/sh
 set -e
 TARGET_PID={int(主程序PID)}
 APP={shlex.quote(str(应用包路径))}
+NEW={shlex.quote(str(新位置))}
 STAGE={shlex.quote(str(载荷应用路径))}
 ROLLBACK_DIR={shlex.quote(str(备份根目录))}
 LOG_FILE={shlex.quote(str(日志路径))}
@@ -556,21 +562,23 @@ sleep 0.5
 
 mkdir -p "$ROLLBACK_DIR"
 OLD_VER=$(cat "$APP/Contents/Resources/版本号.txt" 2>/dev/null || echo "prev")
-BACKUP="$ROLLBACK_DIR/COCauto_${{OLD_VER}}.app"
+BACKUP="$ROLLBACK_DIR/{名字.英文名}_${{OLD_VER}}.app"
 rm -rf "$BACKUP"
 if [ -d "$APP" ]; then
     ditto "$APP" "$BACKUP"
     echo "[$(date '+%H:%M:%S')] Backed up $OLD_VER -> $BACKUP"
 fi
 
-if ! (rm -rf "$APP" && ditto "$STAGE" "$APP"); then
+if ! (rm -rf "$NEW" && ditto "$STAGE" "$NEW"); then
     echo "[$(date '+%H:%M:%S')] Replace failed, rolling back"
-    rm -rf "$APP"
-    if [ -d "$BACKUP" ]; then
+    rm -rf "$NEW"
+    if [ ! -d "$APP" ] && [ -d "$BACKUP" ]; then
         ditto "$BACKUP" "$APP"
     fi
     exit 1
 fi
+[ "$NEW" = "$APP" ] || rm -rf "$APP"
+APP="$NEW"
 
 xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
 codesign --force --deep --sign - "$APP" 2>/dev/null || true
@@ -578,7 +586,7 @@ echo "[$(date '+%H:%M:%S')] Replace complete, launching $APP"
 
 if ! TMPDIR=/tmp open -n "$APP"; then
     echo "[$(date '+%H:%M:%S')] open -n failed, falling back to direct executable launch"
-    TMPDIR=/tmp nohup "$APP/Contents/MacOS/COCauto" >/dev/null 2>&1 &
+    TMPDIR=/tmp nohup "$APP/Contents/MacOS/{名字.英文名}" >/dev/null 2>&1 &
 fi
 """
     脚本路径.write_text(内容, encoding="utf-8")
@@ -630,7 +638,7 @@ def 启动后台替换并重启(
             raise 更新错误("未定位到当前 .app 应用包路径，无法执行自动替换")
         if not os.access(应用包.parent, os.W_OK):
             raise 更新错误(f"当前用户对应用目录无写入权限：{应用包.parent}")
-        备份目录 = Path.home() / "Library" / "Application Support" / "COCauto" / "回滚"
+        备份目录 = Path.home() / "Library" / "Application Support" / 运行路径.MACOS_应用目录名 / "回滚"
         日志文件 = 更新暂存根目录(创建=True) / "last-update.log"
         脚本路径 = 更新暂存根目录(创建=True) / f"cocauto-update-{pid}.sh"
         生成Mac替换脚本(应用包, 载荷路径, pid, 备份目录, 脚本路径, 日志文件=日志文件)

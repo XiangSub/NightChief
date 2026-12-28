@@ -1,6 +1,7 @@
 """系统托盘常驻控制器：支持显示/隐藏主窗、开始/暂停、今日概览状态行与 offscreen 安全降级。"""
 from __future__ import annotations
 
+from 工具包.名字 import 中文名
 from 工具包.异常记录 import 记录当前异常
 import os
 from typing import Callable
@@ -37,7 +38,7 @@ class 系统托盘控制器(QObject):
         显示隐藏回调: Callable[[], None] | None = None,
         开始暂停回调: Callable[[], None] | None = None,
         退出回调: Callable[[], None] | None = None,
-        名称: str = "城控 · 部落冲突控制台",
+        名称: str = f"{中文名} · 部落冲突控制台",
         父: QObject | None = None,
     ):
         super().__init__(父 if 父 is not None else 主窗口)

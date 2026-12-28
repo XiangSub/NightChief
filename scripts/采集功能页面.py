@@ -1,6 +1,6 @@
 """只读采集游戏页面截图：人工翻页面，脚本只截图，绝不点击。
 
-用法：先停 COCauto，然后 python scripts/采集功能页面.py [分钟，默认 10]
+用法：先停挂机程序，然后 python scripts/采集功能页面.py [分钟，默认 10]
 画面停稳且和已存的都不同才存一张，存到用户数据目录（可能有玩家名，不进仓库）。
 """
 from __future__ import annotations
@@ -55,13 +55,13 @@ def 截图():
     return cv2.imdecode(np.frombuffer(数据, np.uint8), cv2.IMREAD_COLOR)
 
 
-def COCauto在运行() -> bool:
-    return subprocess.run(["pgrep", "-x", "COCauto"], capture_output=True).returncode == 0
+def 挂机在运行() -> bool:
+    return subprocess.run(["pgrep", "-x", "NightChief|COCauto"], capture_output=True).returncode == 0
 
 
 def 主程序(分钟: float) -> int:
-    if COCauto在运行():
-        print("COCauto 还在运行，请先停止并退出，再采集。")
+    if 挂机在运行():
+        print("挂机程序还在运行，请先停止并退出，再采集。")
         return 1
     目录 = Path.home() / "Library/Application Support/COCauto/数据集/功能页面" / time.strftime("%Y%m%d_%H%M%S")
     目录.mkdir(parents=True, exist_ok=True)

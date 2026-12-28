@@ -1,6 +1,7 @@
 """置顶半透明日志小窗：边看游戏边看机器人状态。"""
 from __future__ import annotations
 
+from 工具包.名字 import 中文名
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QCheckBox, QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
@@ -43,7 +44,7 @@ class 悬浮日志窗(QWidget):
         状态卡.setObjectName("卡片")
         状态布局 = QVBoxLayout(状态卡)
         状态布局.setContentsMargins(12, 8, 12, 8)
-        self.机器人 = QLabel("城控")
+        self.机器人 = QLabel(中文名)
         self.机器人.setObjectName("次要")
         self.状态 = QLabel("未运行")
         状态布局.addLayout(横排(self.机器人, None, self.状态))

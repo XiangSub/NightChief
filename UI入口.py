@@ -1,6 +1,7 @@
-"""城控桌面控制台入口（PySide6）。"""
+"""夜班首领桌面控制台入口（PySide6）。"""
 from __future__ import annotations
 
+from 工具包 import 名字
 from 工具包.异常记录 import 记录当前异常
 import os
 import queue
@@ -102,7 +103,7 @@ def main() -> int:
     from PySide6.QtWidgets import QApplication, QMessageBox
 
     应用 = QApplication(sys.argv)
-    应用.setApplicationName("城控")
+    应用.setApplicationName(名字.中文名)
     应用.setOrganizationName("COCauto")
     应用.setQuitOnLastWindowClosed(True)
 
@@ -117,7 +118,7 @@ def main() -> int:
     from 界面.启动动画 import 高级启动画面
 
     开始时间 = time.monotonic()
-    启动提示 = 高级启动画面("城控", "部落冲突控制台", 读取版本号())
+    启动提示 = 高级启动画面(名字.中文名, "部落冲突控制台", 读取版本号())
     启动提示.show()
     启动提示.启动动画()
     启动提示.更新进度(5, "正在初始化…")
@@ -182,7 +183,7 @@ def main() -> int:
     except Exception as 异常:
         启动提示.close()
         traceback.print_exc()
-        QMessageBox.critical(None, "城控启动失败", f"{type(异常).__name__}: {异常}")
+        QMessageBox.critical(None, f"{名字.中文名}启动失败", f"{type(异常).__name__}: {异常}")
         return 1
     finally:
         if 看护 is not None:

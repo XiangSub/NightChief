@@ -116,23 +116,23 @@ def 比较手势(设备, 取图, 确认主页, 正在运行, 目录, 参数们, 
     for 编号, 参数 in enumerate(参数们, 1):
         for 次 in range(1, 6):
             if 正在运行():
-                raise RuntimeError("请先退出 COCauto")
+                raise RuntimeError("请先退出 挂机程序")
             if 准备:
                 准备(编号, 次)
             if 正在运行():
-                raise RuntimeError("COCauto 已启动，停止测试")
+                raise RuntimeError("挂机程序 已启动，停止测试")
             前 = 取图()
             if not 确认主页(前) or 正在运行():
-                raise RuntimeError("未连续确认安全主页或 COCauto 正在运行，停止测试")
+                raise RuntimeError("未连续确认安全主页或 挂机程序 正在运行，停止测试")
             前 = 取图()
             if not 确认主页(前) or 正在运行():
-                raise RuntimeError("未连续确认安全主页或 COCauto 正在运行，停止测试")
+                raise RuntimeError("未连续确认安全主页或 挂机程序 正在运行，停止测试")
             开始 = time.monotonic()
             if not 设备.游戏内拉远视距(次数=1, 连续参数=参数):
                 raise RuntimeError("手势未完成")
             等待(0.6)
             if 正在运行():
-                raise RuntimeError("COCauto 已启动，停止测试")
+                raise RuntimeError("挂机程序 已启动，停止测试")
             后 = 取图()
             用时 = time.monotonic() - 开始
             成功, 原因 = 任务上下文.评估拉远视距视觉效果(前, 后)

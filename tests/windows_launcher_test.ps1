@@ -37,7 +37,7 @@ function Get-Text([string]$Url) {
     if ($script:Offline) { throw 'offline' }
     if ($Url -like '*raw.githubusercontent.com*') { return $script:Main }
     if ($script:NoPackage) { throw '404' }
-    if ($Url -notlike "*/$($script:Tag)/COCauto-Windows-*-rc*.zip.sha256") { throw "意外的地址 $Url" }
+    if ($Url -notlike "*/$($script:Tag)/NightChief-Windows-*-rc*.zip.sha256") { throw "意外的地址 $Url" }
     if ($script:BadSha) { return ('0' * 64) + '  x.zip' }
     $z = New-Zip
     return (Get-FileHash -LiteralPath $z -Algorithm SHA256).Hash.ToLower() + '  x.zip'
@@ -73,7 +73,7 @@ function Last { $script:Log[-1] }
 
 Reset-World; Main
 Check ((Last) -eq '打开 exe rc202' -and $script:Log -contains '桌面图标') '第一次：下载现成的包并打开'
-Check ($script:Log -contains '下载 https://github.com/xiang0825/COCauto/releases/download/v2026.12.20-rc202/COCauto-Windows-2026-12-20-rc202.zip') '下载地址和发布脚本的命名一致'
+Check ($script:Log -contains '下载 https://github.com/xiang0825/NightChief/releases/download/v2026.12.20-rc202/NightChief-Windows-2026-12-20-rc202.zip') '下载地址和发布脚本的命名一致'
 Check (-not (Test-Path -LiteralPath (Join-Path $Root '数据库'))) '自检产生的空数据库不会带进来'
 Check (-not (Test-Path -LiteralPath (Join-Path $Root 'download'))) '临时文件删掉了'
 

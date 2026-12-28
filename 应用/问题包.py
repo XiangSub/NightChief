@@ -16,6 +16,7 @@
 """
 from __future__ import annotations
 
+from 工具包.名字 import 中文名
 from 工具包.异常记录 import 记录当前异常
 import json
 import os
@@ -414,7 +415,7 @@ def _写入问题包(
                 except OSError:
                     continue
         写文本(包, "说明.txt", (
-            "城控问题包：请把这个 zip 发给维护者。\n"
+            f"{中文名}问题包：请把这个 zip 发给维护者。\n"
             "配置里的令牌、Webhook、账号/玩家标签、设备序列号等字段已去除；日志里的玩家名/标签、"
             "部落名/标签、IP、用户目录用户名已打码。\n"
             + ("异常现场截图：已附带（画面里可能有玩家名/部落名）\n" if 包含截图

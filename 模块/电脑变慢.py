@@ -17,7 +17,7 @@ import sys
 占内存算多MB = 1200
 占处理器算多 = 60.0
 # 挂机要用的、系统自己的，提了也不能关。
-_不提 = re.compile(r"BlueStacks|HD-Player|BstkSVC|COCauto|kernel_task|WindowServer|^System$|Memory Compression|svchost|dwm\.exe|llama-server|^top$", re.I)
+_不提 = re.compile(r"BlueStacks|HD-Player|BstkSVC|NightChief|COCauto|kernel_task|WindowServer|^System$|Memory Compression|svchost|dwm\.exe|llama-server|^top$", re.I)
 
 
 def 看一下(快照: dict) -> str:

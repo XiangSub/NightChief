@@ -10,8 +10,8 @@ import pytest
 根 = Path(__file__).parents[1]
 pytestmark = pytest.mark.skipif(sys.platform == "win32" or not shutil.which("bash"), reason="发布脚本只在 Mac 上用")
 标签 = "v2026.12.20-rc999"
-基本文件 = ["COCauto-macOS-2026-12-20-rc999.zip", "COCauto-macOS-2026-12-20-rc999.zip.sha256", "COCauto-Windows.cmd"]
-全部文件 = [*基本文件, "COCauto-Windows-2026-12-20-rc999.zip", "COCauto-Windows-2026-12-20-rc999.zip.sha256"]
+基本文件 = [f"{名}-{尾}" for 名 in ("NightChief", "COCauto") for 尾 in ("macOS-2026-12-20-rc999.zip", "macOS-2026-12-20-rc999.zip.sha256", "Windows.cmd")]      # 改名后两个名字都放，旧版才收得到更新
+全部文件 = [*基本文件, "NightChief-Windows-2026-12-20-rc999.zip", "NightChief-Windows-2026-12-20-rc999.zip.sha256"]
 
 
 def _跑(tmp_path, 开始有, 打包后有=None, 打包成功=True, 能公开=True, 自动打包=True):
@@ -89,7 +89,7 @@ def test_自动打包配置和脚本对得上():
 
     文 = (根 / "scripts" / "github-actions-windows.yml").read_text(encoding="utf-8")
     配置 = yaml.safe_load(文)
-    assert "COCauto-Windows-$date-$ver.zip" in 文 and "COC_SELFTEST_NO_DEVICE" in 文
+    assert "NightChief-Windows-$date-$ver.zip" in 文 and "COC_SELFTEST_NO_DEVICE" in 文
     assert 配置["permissions"] == {"contents": "read"}
     assert 配置["jobs"]["release"]["if"] == "github.ref_type == 'tag'"
     assert "--workflow windows.yml" in (根 / "发布Mac.sh").read_text(encoding="utf-8")

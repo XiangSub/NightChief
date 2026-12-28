@@ -4,13 +4,14 @@
 - 使用带 ETag 缓存的 Releases JSON（304 不扣配额），遇到 GitHub API 403 限流或异常时
   自动无感回退到 ``releases/latest`` 网页 302 跳转（零 API 配额消耗），绝不因限流更新失败。
 - 自动按当前操作系统匹配完整压缩包与 SHA-256 校验信息：
-  - Windows: ``COCauto-Windows-YYYY-MM-DD-rcNNN.zip`` (+ ``.sha256`` / API digest)
-  - macOS:   ``COCauto-macOS-YYYY-MM-DD-rcNNN.zip`` (+ ``.sha256`` / API digest)
+  - Windows: ``NightChief-Windows-YYYY-MM-DD-rcNNN.zip`` (+ ``.sha256`` / API digest)
+  - macOS:   ``NightChief-macOS-YYYY-MM-DD-rcNNN.zip`` (+ ``.sha256`` / API digest)
 - 打包环境显式使用 ``certifi`` 根证书，避免系统证书缺失导致 HTTPS 失败。
 """
 from __future__ import annotations
 
 from 工具包.异常记录 import 记录当前异常
+from 工具包.名字 import 仓库 as _仓库, 英文名
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -21,7 +22,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-_仓库 = "xiang0825/COCauto"
 _发布列表地址 = f"https://api.github.com/repos/{_仓库}/releases?per_page=20"
 _最新发布跳转地址 = f"https://github.com/{_仓库}/releases/latest"
 _发布页前缀 = f"https://github.com/{_仓库}/releases/tag/"
@@ -66,9 +66,9 @@ def 构建TLS上下文():
 def _当前平台前缀(平台: str | None = None) -> str:
     目标 = (平台 or sys.platform).lower()
     if 目标.startswith("win"):
-        return "COCauto-Windows-"
+        return f"{英文名}-Windows-"
     if 目标 == "darwin":
-        return "COCauto-macOS-"
+        return f"{英文名}-macOS-"
     return ""
 
 
@@ -270,7 +270,7 @@ def 获取校验摘要(校验文件地址: str, *, timeout: float = 6.0) -> str:
     for 候选地址 in 构造候选下载地址(校验文件地址):
         请求 = urllib.request.Request(
             候选地址,
-            headers={"User-Agent": "COCauto-desktop-update-check"},
+            headers={"User-Agent": f"{英文名}-desktop-update-check"},
         )
         try:
             try:
@@ -296,7 +296,7 @@ def 通过网页跳转获取最新发布(*, timeout: float = 6.0, 平台: str | 
     )
     请求 = urllib.request.Request(
         _最新发布跳转地址,
-        headers={"User-Agent": "COCauto-desktop-update-check"},
+        headers={"User-Agent": f"{英文名}-desktop-update-check"},
         method="HEAD",
     )
     跳转地址 = ""
@@ -328,7 +328,7 @@ def 通过网页跳转获取最新发布(*, timeout: float = 6.0, 平台: str | 
     return 版本发布(
         版本=f"rc{序号}",
         标签=标签,
-        名称=f"COCauto {标签}",
+        名称=f"{英文名} {标签}",
         说明="",
         页面地址=f"{_发布页前缀}{urllib.parse.quote(标签, safe='.-')}",
         发布时间="",
@@ -350,7 +350,7 @@ def 获取最新发布(timeout=4, *, 平台: str | None = None):
     缓存etag, 缓存列表 = _读取缓存()
     请求头 = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "COCauto-desktop-update-check",
+        "User-Agent": f"{英文名}-desktop-update-check",
     }
     if 缓存etag:
         请求头["If-None-Match"] = 缓存etag

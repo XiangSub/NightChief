@@ -26,20 +26,20 @@ def test_解析最新发布按平台匹配完整包与SHA256摘要():
     sha = "a" * 64
     发布列表 = [{
         "tag_name": "v2026.12.14-rc209",
-        "name": "COCauto v2026.12.14-rc209",
+        "name": "NightChief v2026.12.14-rc209",
         "body": "notes",
-        "html_url": "https://github.com/xiang0825/COCauto/releases/tag/v2026.12.14-rc209",
+        "html_url": "https://github.com/xiang0825/NightChief/releases/tag/v2026.12.14-rc209",
         "published_at": "2026-12-14T07:00:00Z",
         "draft": False,
         "assets": [
             {
-                "name": "COCauto-Windows-2026-12-14-rc209.zip",
+                "name": "NightChief-Windows-2026-12-14-rc209.zip",
                 "browser_download_url": "https://example.com/win.zip",
                 "digest": f"sha256:{sha}",
                 "size": 180_000_000,
             },
             {
-                "name": "COCauto-macOS-2026-12-14-rc209.zip",
+                "name": "NightChief-macOS-2026-12-14-rc209.zip",
                 "browser_download_url": "https://example.com/mac.zip",
                 "size": 210_000_000,
             },
@@ -47,14 +47,14 @@ def test_解析最新发布按平台匹配完整包与SHA256摘要():
     }]
     win发布 = 更新检查器.解析最新发布(发布列表, 平台="win32")
     assert win发布 is not None
-    assert win发布.完整包名 == "COCauto-Windows-2026-12-14-rc209.zip"
+    assert win发布.完整包名 == "NightChief-Windows-2026-12-14-rc209.zip"
     assert win发布.完整包地址 == "https://example.com/win.zip"
     assert win发布.sha256摘要 == sha
     assert win发布.包大小字节 == 180_000_000
 
     mac发布 = 更新检查器.解析最新发布(发布列表, 平台="darwin")
     assert mac发布 is not None
-    assert mac发布.完整包名 == "COCauto-macOS-2026-12-14-rc209.zip"
+    assert mac发布.完整包名 == "NightChief-macOS-2026-12-14-rc209.zip"
     assert mac发布.校验文件地址 == "https://example.com/mac.zip.sha256"
 
 
@@ -65,13 +65,13 @@ def test_API遇403限流时自动回退网页302跳转发现新版():
     假发布 = 更新检查器.版本发布(
         版本="rc209",
         标签="v2026.12.14-rc209",
-        名称="COCauto v2026.12.14-rc209",
+        名称="NightChief v2026.12.14-rc209",
         说明="",
-        页面地址="https://github.com/xiang0825/COCauto/releases/tag/v2026.12.14-rc209",
+        页面地址="https://github.com/xiang0825/NightChief/releases/tag/v2026.12.14-rc209",
         发布时间="",
-        完整包名="COCauto-Windows-2026-12-14-rc209.zip",
-        完整包地址="https://github.com/xiang0825/COCauto/releases/download/v2026.12.14-rc209/COCauto-Windows-2026-12-14-rc209.zip",
-        校验文件地址="https://github.com/xiang0825/COCauto/releases/download/v2026.12.14-rc209/COCauto-Windows-2026-12-14-rc209.zip.sha256",
+        完整包名="NightChief-Windows-2026-12-14-rc209.zip",
+        完整包地址="https://github.com/xiang0825/NightChief/releases/download/v2026.12.14-rc209/NightChief-Windows-2026-12-14-rc209.zip",
+        校验文件地址="https://github.com/xiang0825/NightChief/releases/download/v2026.12.14-rc209/NightChief-Windows-2026-12-14-rc209.zip.sha256",
         sha256摘要="b" * 64,
     )
     with patch("工具包.更新检查器._读取缓存", return_value=("", None)), \
@@ -108,11 +108,11 @@ def test_完整包下载校验解压与版本校验_双平台及错误拦截(tmp
     发布 = 更新检查器.版本发布(
         版本="rc209",
         标签="v2026.12.14-rc209",
-        名称="COCauto v2026.12.14-rc209",
+        名称="NightChief v2026.12.14-rc209",
         说明="",
-        页面地址="https://github.com/xiang0825/COCauto/releases/tag/v2026.12.14-rc209",
+        页面地址="https://github.com/xiang0825/NightChief/releases/tag/v2026.12.14-rc209",
         发布时间="",
-        完整包名="COCauto-Windows-2026-12-14-rc209.zip",
+        完整包名="NightChief-Windows-2026-12-14-rc209.zip",
         完整包地址="https://example.com/win.zip",
         校验文件地址="https://example.com/win.zip.sha256",
         sha256摘要=win摘要,

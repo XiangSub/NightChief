@@ -22,7 +22,7 @@ from pathlib import Path
 
 
 def 准备():
-    if subprocess.run(["pgrep", "-x", "COCauto"], capture_output=True).stdout:
+    if subprocess.run(["pgrep", "-x", "NightChief|COCauto"], capture_output=True).stdout:
         sys.exit("挂机还开着，先停掉再跑")
     根 = Path(tempfile.mkdtemp(prefix="coc_smoke_"))
     for 名 in ("数据库", "托管巡检", "账号分档"):

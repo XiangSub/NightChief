@@ -29,7 +29,7 @@ def 取得独占锁(锁文件):
     except OSError as 异常:
         if "句柄" in locals():
             句柄.close()
-        raise RuntimeError("无法确认 COCauto 已退出或其单实例锁正在使用，拒绝测试") from 异常
+        raise RuntimeError("无法确认 挂机程序已退出或其单实例锁正在使用，拒绝测试") from 异常
     try:
         yield
     finally:
@@ -37,14 +37,14 @@ def 取得独占锁(锁文件):
         句柄.close()
 
 
-def COCauto正在运行():
+def 挂机正在运行():
     """检查常见源码和打包入口；进程枚举失败也按正在运行处理。"""
     try:
         结果 = subprocess.run(["ps", "-axo", "command"], capture_output=True,
                             text=True, check=True, timeout=5)
     except (OSError, subprocess.SubprocessError):
         return True
-    return any(re.search(r"(?:^|[/\\\s])(?:UI入口|主入口)\.py(?:\s|$)|COCauto\.app/Contents/MacOS/COCauto(?:\s|$)", 行)
+    return any(re.search(r"(?:^|[/\\\s])(?:UI入口|主入口)\.py(?:\s|$)|(?:NightChief|COCauto)\.app/Contents/MacOS/(?:NightChief|COCauto)(?:\s|$)", 行)
                for 行 in 结果.stdout.splitlines())
 
 
@@ -81,8 +81,8 @@ def main(argv=None):
         raise RuntimeError("此测试目前只支持 macOS 上的 BlueStacks Air")
     锁路径 = Path.home() / "Library/Application Support/COCauto/cocauto.lock"
     with 取得独占锁(锁路径):
-        if COCauto正在运行():
-            raise RuntimeError("COCauto 正在运行，拒绝测试")
+        if 挂机正在运行():
+            raise RuntimeError("挂机程序正在运行，拒绝测试")
         from 模块.ADB设备操作类 import ADB设备操作类
         from 模块.检测.模板匹配器 import 模板匹配引擎
         from 模块.检测.页面识别器 import 页面识别器, 主页HUD被遮罩变暗
@@ -101,7 +101,7 @@ def main(argv=None):
         参数们 = [捏合参数(0.22, 0.06, 12, 20, 参数.位数),
                捏合参数(0.20, 0.07, 8, 30, 参数.位数),
                捏合参数(0.18, 0.05, 16, 15, 参数.位数)]
-        运行参数组合(设备, 确认主页, COCauto正在运行, 保存, 参数们)
+        运行参数组合(设备, 确认主页, 挂机正在运行, 保存, 参数们)
 
 
 if __name__ == "__main__":

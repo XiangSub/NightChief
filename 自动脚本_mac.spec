@@ -102,7 +102,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="COCauto",
+    name="NightChief",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -120,18 +120,18 @@ coll = COLLECT(
     a.datas,
     strip=False,
     upx=False,
-    name="COCauto",
+    name="NightChief",
 )
 
 app = BUNDLE(
     coll,
-    name="COCauto.app",
+    name="NightChief.app",
     icon=图标路径 if os.path.isfile(图标路径) else None,
     bundle_identifier="com.xiang0825.cocauto",
     version=版本号,
     info_plist={
-        "CFBundleName": "COCauto",
-        "CFBundleDisplayName": "COCauto",
+        "CFBundleName": "NightChief",
+        "CFBundleDisplayName": "NightChief",
         "CFBundleIdentifier": "com.xiang0825.cocauto",
         "CFBundleVersion": 版本号,
         "CFBundleShortVersionString": 版本号,

@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+from 工具包.名字 import 中文名
 from 工具包.异常记录 import 记录当前异常
 import time
 import webbrowser
@@ -92,7 +93,7 @@ def 时长文本(秒: float) -> str:
 
 
 class 主窗口(QMainWindow):
-    窗口标题 = "城控 · 部落冲突控制台"
+    窗口标题 = f"{中文名} · 部落冲突控制台"
 
     def __init__(self, 控制器: 应用控制器, 日志队列, 版本号: str, *, 自检设置=None):
         super().__init__()

@@ -112,7 +112,7 @@ class macOS数据目录路由测试(unittest.TestCase):
     def test_mac打包spec包含必需元数据与配置(self):
         项目根 = Path(__file__).resolve().parents[1]
         spec内容 = (项目根 / "自动脚本_mac.spec").read_text(encoding="utf-8")
-        self.assertIn('name="COCauto.app"', spec内容)
+        self.assertIn('name="NightChief.app"', spec内容)
         self.assertIn('bundle_identifier="com.xiang0825.cocauto"', spec内容)
         self.assertIn('target_arch="arm64"', spec内容)
         self.assertIn("版本号.txt", spec内容)

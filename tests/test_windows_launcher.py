@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 根 = Path(__file__).parents[1]
-文件 = 根 / "COCauto-Windows.cmd"
+文件 = 根 / "NightChief-Windows.cmd"
 原文 = 文件.read_bytes()
 壳 = "powershell" if sys.platform == "win32" else os.environ.get("COC_PWSH") or shutil.which("pwsh")
 
@@ -33,10 +33,10 @@ def test_名字和地址与发布流程一致():
     文 = 原文.decode("utf-8")
     工作流 = (根 / "scripts" / "github-actions-windows.yml").read_text(encoding="utf-8")
     规格 = (根 / "自动脚本.spec").read_text(encoding="utf-8")
-    assert "COCauto-Windows-$date-$ver.zip" in 工作流 and '"COCauto-Windows-$($Matches[1])-$($Matches[2])-$($Matches[3])-$($Matches[4]).zip"' in 文
+    assert "NightChief-Windows-$date-$ver.zip" in 工作流 and '"NightChief-Windows-$($Matches[1])-$($Matches[2])-$($Matches[3])-$($Matches[4]).zip"' in 文
     assert 'TAG="v${DAY//-/.}-${VER}"' in (根 / "发布Mac.sh").read_text(encoding="utf-8")
     assert "$ExeName = '部落冲突.exe'" in 文 and 'name="部落冲突"' in 规格
-    assert "xiang0825/COCauto" in 文 and "'自动脚本.spec'" in 文
+    assert "xiang0825/NightChief" in 文 and "'自动脚本.spec'" in 文
 
 
 @pytest.mark.skipif(not 壳, reason="没有 PowerShell（Mac 上可用 COC_PWSH 指定）")

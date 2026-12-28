@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+from 工具包.名字 import 中文名
 from 工具包.异常记录 import 记录当前异常
 import re
 import sqlite3
@@ -94,7 +95,7 @@ class 过夜早报结果:
     def 生成Markdown(self) -> str:
         标题时间 = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(self.生成时间))
         行列表 = [
-            f"# COCauto 过夜挂机早报（{self.日期}）",
+            f"# {中文名} 过夜挂机早报（{self.日期}）",
             "",
             f"> 生成时间：{标题时间}｜统计窗口：最近 {self.窗口小时:g} 小时"
             + (f"｜触发：{self.触发原因}" if self.触发原因 else ""),

@@ -145,7 +145,7 @@ class 过夜早报测试(unittest.TestCase):
         self.assertTrue(机器人._检查晨间自动早报(上下文, 现在=晨1, 数据根目录=self.根))
         当日文件 = 早报文件路径("2026-12-04", 数据根目录=self.根)
         self.assertTrue(当日文件.is_file())
-        self.assertIn("COCauto 过夜挂机早报（2026-12-04）", 当日文件.read_text(encoding="utf-8"))
+        self.assertIn("夜班首领 过夜挂机早报（2026-12-04）", 当日文件.read_text(encoding="utf-8"))
 
         # 同日 08:00 再次检查（甚至换新机器人实例）因按日去重不再重复自动落盘
         晨2 = _时间戳("2026-12-04 08:00:00")

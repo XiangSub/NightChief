@@ -8,8 +8,8 @@ WORK_DIR="${BUILD_ROOT}/work"
 DIST_DIR="${BUILD_ROOT}/dist"
 PYTHON="${COC_MAC_PYTHON:-${VENV_DIR}/bin/python}"
 SPEC_PATH="${REPO_ROOT}/自动脚本_mac.spec"
-APP_PATH="${DIST_DIR}/COCauto.app"
-BIN_PATH="${APP_PATH}/Contents/MacOS/COCauto"
+APP_PATH="${DIST_DIR}/NightChief.app"
+BIN_PATH="${APP_PATH}/Contents/MacOS/NightChief"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
     echo "错误：此脚本仅支持在 macOS 上运行。" >&2
@@ -29,7 +29,7 @@ fi
 
 mkdir -p "${WORK_DIR}" "${DIST_DIR}"
 
-echo "[1/4] 使用 PyInstaller 打包 COCauto.app（arm64）..."
+echo "[1/4] 使用 PyInstaller 打包 NightChief.app（arm64）..."
 PYTHONDONTWRITEBYTECODE=1 "${PYTHON}" -m PyInstaller \
     --noconfirm \
     --clean \
@@ -139,6 +139,9 @@ if [[ "${ARCHS}" != *"arm64"* ]]; then
     exit 1
 fi
 echo "主程序架构：${ARCHS}"
+
+# rc403 以前的版本更新时，要在包里找到叫 COCauto 的主程序才肯装：放一个指过去的链接。
+ln -sf NightChief "${APP_PATH}/Contents/MacOS/COCauto"
 
 echo "[3/4] 执行 ad-hoc 签名..."
 codesign --force --deep --sign - "${APP_PATH}"

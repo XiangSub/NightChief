@@ -1,6 +1,7 @@
 """暗黑极简微光开机动画：无边框圆角悬浮卡片 + 微缩淡入 + 暖金斜光扫过 + 2px 光带进度。"""
 from __future__ import annotations
 
+from 工具包.名字 import 中文名
 from typing import Callable
 
 from PySide6.QtCore import (
@@ -40,7 +41,7 @@ class 高级启动画面(QWidget):
 
     def __init__(
         self,
-        标题: str = "城控",
+        标题: str = 中文名,
         副标题: str = "部落冲突控制台",
         版本号: str = "",
         父: QWidget | None = None,

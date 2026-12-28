@@ -1,6 +1,6 @@
 """macOS App Nap 控制（rc180 P6）。
 
-``caffeinate -i`` 只阻止系统空闲睡眠，不阻止 App Nap：COCauto 窗口被隐藏、最小化或被
+``caffeinate -i`` 只阻止系统空闲睡眠，不阻止 App Nap：窗口被隐藏、最小化或被
 BlueStacks 完全遮住时，macOS 可能合并计时器并把线程降到 background QoS，
 ``停止事件.wait(0.25)`` 会变成秒级，截图/识别间隔被拉长。机器人运行期间用
 ``NSProcessInfo.beginActivityWithOptions:reason:`` 声明一个用户发起的活动即可关闭
@@ -123,7 +123,7 @@ class AppNap控制器:
     def 已禁用AppNap(self) -> bool:
         return self._令牌 is not None
 
-    def 禁用(self, 原因: str = "COCauto 自动化运行中") -> bool:
+    def 禁用(self, 原因: str = "NightChief 自动化运行中") -> bool:
         with self._锁:
             if self._令牌 is not None:
                 return True
