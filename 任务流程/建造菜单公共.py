@@ -774,6 +774,7 @@ class 建造菜单公共Mixin:
         失败日志前缀: str = "建造菜单OCR失败",
     ) -> list:
         左, 上, 右, 下 = self.建造菜单区域
+        self._最近建造菜单高清ROI = None
         图像 = 屏幕图像 if 屏幕图像 is not None else self._公共_取最新画面兼容(上下文)
         if 图像 is None:
             self._最近建造菜单帧ROI = None
@@ -801,6 +802,7 @@ class 建造菜单公共Mixin:
                 hd_右 = max(hd_左 + 1, min(原宽, round(右 * 原宽 / 800.0)))
                 hd_下 = max(hd_上 + 1, min(原高, round(下 * 原高 / 600.0)))
                 识别图像 = np.ascontiguousarray(原始帧[hd_上:hd_下, hd_左:hd_右])
+                self._最近建造菜单高清ROI = 识别图像
                 原图左, 原图上 = float(hd_左), float(hd_上)
                 缩放x, 缩放y = 800.0 / 原宽, 600.0 / 原高
 

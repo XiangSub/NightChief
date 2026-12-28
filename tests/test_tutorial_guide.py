@@ -87,14 +87,18 @@ class 剧情引导识别测试(unittest.TestCase):
         import numpy as np
 
         原图 = 读样本("tutorial_dialog_builder_rc170")
-        # 实机气泡点击点 (283,341)；平移后中心落到 y>440 / x<130 / x>670。
-        for 名称, dx, dy in (("信息条行", 0, 110), ("左侧角落", -160, 0), ("右侧角落", 400, 0)):
+        # 实机气泡点击点 (283,341)；平移后整个气泡落到 y>428 / 中心 x<130 / x>670。
+        for 名称, dx, dy in (("信息条行", 0, 142), ("左侧角落", -160, 0), ("右侧角落", 400, 0)):
             with self.subTest(位置=名称):
                 平移 = cv2.warpAffine(
                     原图, np.float32([[1, 0, dx], [0, 1, dy]]), (800, 600),
                     borderMode=cv2.BORDER_REPLICATE,
                 )
                 self.assertIsNone(识别剧情引导(平移))
+        # rc403：中心压线、上半截还在安全线以上的，点上半截（12/27 19:15 新号卡了 25 分钟）。
+        平移 = cv2.warpAffine(原图, np.float32([[1, 0, 0], [0, 1, 110]]), (800, 600),
+                            borderMode=cv2.BORDER_REPLICATE)
+        self.assertEqual(识别剧情引导(平移)["点击点"], (283, 428))
         平移 = cv2.warpAffine(原图, np.float32([[1, 0, 40], [0, 1, 40]]), (800, 600),
                             borderMode=cv2.BORDER_REPLICATE)
         结果 = 识别剧情引导(平移)

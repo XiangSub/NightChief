@@ -162,7 +162,7 @@ def main() -> int:
         if "--自动开始" in sys.argv:
             QTimer.singleShot(余下 + 500, 控制器.开始或继续)
         # 挂机时自己崩了就重开接着挂；正常退出、停了挂机、用户强制退出都不重开。
-        from 工具包.崩溃看护 import 建看护, 重开参数
+        from 工具包.崩溃看护 import 建看护, 被请退就收拾好再走, 重开参数
         from 应用.控制器 import 状态运行中
 
         if 重开参数 in sys.argv:
@@ -170,6 +170,7 @@ def main() -> int:
         from 模块 import 内置AI
 
         threading.Thread(target=内置AI.清掉崩溃剩下的, name="清内置AI", daemon=True).start()
+        被请退就收拾好再走(lambda: 应用.exit(0), 内置AI.停下)
         看护 = 建看护()
         if 看护 is not None:
             看护计时 = QTimer(应用)

@@ -11,8 +11,10 @@
 from __future__ import annotations
 
 import os
+import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -141,3 +143,24 @@ def 建看护() -> 崩溃看护 | None:
     except Exception:
         记录当前异常()
         return None
+
+
+def 被请退就收拾好再走(退出, 收尾, 最多等: float = 20.0) -> None:
+    """收到 SIGTERM（关机、别的程序请它退出）时照正常关闭走一遍；卡住了也在 ``最多等`` 秒后带着收尾离开。
+
+    rc403：以前是直接被系统结束，后台那个 AI 没人收，关一次就多占 3 GB 内存（12/26、12/28 各留下一个）。
+    """
+    def 硬退() -> None:
+        try:
+            收尾()
+        finally:
+            os._exit(0)
+
+    def 处理(_号, _帧) -> None:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        定时 = threading.Timer(最多等, 硬退)
+        定时.daemon = True
+        定时.start()
+        退出()
+
+    signal.signal(signal.SIGTERM, 处理)

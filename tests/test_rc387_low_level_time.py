@@ -16,7 +16,8 @@ from 线程.自动化机器人 import 自动化机器人
 
 @pytest.mark.parametrize("本,做", [
     (2, ["main_star_bonus", "main_resource"]),
-    (4, ["main_star_bonus", "main_resource", "night_star_bonus", "night_resource"]),
+    (4, ["main_star_bonus", "main_resource"]),              # rc403：夜世界的船要 6 本才修得好
+    (6, ["event", "main_star_bonus", "main_resource", "night_star_bonus", "night_resource"]),
     (19, ["event", "main_star_bonus", "ranked_battle", "main_resource", "night_star_bonus", "night_resource"]),
     (None, ["event", "main_star_bonus", "ranked_battle", "main_resource", "night_star_bonus", "night_resource"]),
 ])

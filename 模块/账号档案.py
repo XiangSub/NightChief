@@ -242,8 +242,8 @@ _几本缓存: dict = {}
     "equipment_upgrade": 8, "super_troop": 11, "army_slots": 5, "medal_potion": 6, "pet_upgrade": 14, "clan_request": 3,
     "trader_free": 6,                                    # 6 本以前商人的位置只有一块卷起来的地毯（rc395：2 本号白找了 6 次）
     "clan_games": 6, "capital_donate": 6, "capital_raid": 6, "event": 6, "ranked_battle": 7,
-    "night_develop_upgrade": 4, "night_lab_research": 4,
-    "night_star_bonus": 4, "night_resource": 4,          # 去夜世界的船要到 4 本以后才修得好（rc387：2 本号 25 分钟里找船找了近 5 分钟）
+    # 去夜世界的船要 6 本才修得好（rc403：12/28 新号 4 本，点坏船→「重建 免费」→「您需要将大本营升至6级」；以前写 4，两天白找 20 次）
+    "night_develop_upgrade": 6, "night_lab_research": 6, "night_star_bonus": 6, "night_resource": 6,
 }
 
 

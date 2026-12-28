@@ -277,7 +277,14 @@ def 窗内名称(结果) -> set[str]:
     }
 
 
+_像数字的字母 = str.maketrans("SsOoIl", "550011")
+
+
 def _工期秒(文: str) -> int | None:
+    # rc403：12/28 夜世界「5天12小时」读成「S天12小时」，只算到 12 小时，跟确认窗对不上，这个兵一直研究不了。
+    文 = re.sub(r"(?<![A-Za-z])[\dSsOoIl]+(?=天|小?时|分)", lambda 中: 中[0].translate(_像数字的字母), 文)
+    if re.search(r"(?<!\d)天.*\d", 文):
+        return None      # 天数没读出来，剩下的几小时不能当成全部
     中 = re.search(r"(?:(\d+)天)?(?:(\d+)小?时)?(?:(\d+)分)?", 文[re.search(r"\d|$", 文).start():])
     天, 时, 分 = (int(v or 0) for v in 中.groups())
     return (天 * 86400 + 时 * 3600 + 分 * 60) or None
@@ -289,7 +296,7 @@ def 菜单行价格工期(菜单结果, 行y: float) -> tuple[int | None, int | 
     for x, y, 文 in _各行(菜单结果):
         if x < 650:
             continue
-        if abs(y - 行y) <= 11 and re.search(r"\d+(?:天|小?时|分)", 文):
+        if abs(y - 行y) <= 11 and re.search(r"[\dSsOoIl](?:天|小?时|分)", 文):
             期 = _工期秒(文)
         elif abs(y - 行y) <= 11 and 文 == "天" and 期 is None:
             期 = 86400
@@ -308,6 +315,8 @@ def 窗内价格工期(结果) -> tuple[int | None, int | None]:
             价 = int(re.sub(r"\D", "", 文))
         elif 430 <= y <= 480 and "升级时间" in 文:
             期 = _工期秒(文)
+            if 期 is None:      # 「升级时间」和「5天12小时」常被读成左右两格
+                期 = next((秒 for cx, cy, t in 行们 if x < cx <= 680 and abs(cy - y) <= 10 and (秒 := _工期秒(t))), None)
     if 期 is None:
         # 夜世界建筑确认窗（如金矿/储金罐/星空实验室）把「升级时间」和时长分两行
         # 写在左侧建筑图标下方（约 x=182, y=250 与 y=274），不和研究窗一样在底部一行。

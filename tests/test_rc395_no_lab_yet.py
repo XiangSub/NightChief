@@ -62,4 +62,4 @@ def test_低本没有商人和夜世界_不找也不催(monkeypatch):
         monkeypatch.setattr(账号档案, "自己几本", lambda 目录=None, 本=本: 本)
         键们 = {项["键"] for 项 in 停摆检查.找停摆(账, {}, 全开, None, 现在=time.time(), 开机=0.0)}
         assert ("trader_free" in 键们) is 该有
-        assert ("night_lab_research" in 键们) is (本 != 2)
+        assert ("night_lab_research" in 键们) is 该有      # rc403：夜世界的船要 6 本才修得好
