@@ -27,8 +27,8 @@ def _流(帧们, *, 间隔=0.02, **参):
 
 def test_一段最多180秒_在模拟器里接着录_关的时候都停掉():
     命令 = 录屏流截图器(["adb", "-s", "SER"], 1280, 720, 缩放=1.0, 每段秒=180).构造命令()[-1]
-    assert "--size 1280x720 --time-limit 180" in 命令 and 命令.startswith("(while true; do screenrecord")
-    assert "|| exit 1" in 命令 and "cat >/dev/null; kill $P" in 命令 and "pkill -INT screenrecord" in 命令
+    assert "--size 1280x720 --time-limit 180" in 命令 and 命令.startswith("(while true; do ") and "; screenrecord" in 命令
+    assert "|| exit 1" in 命令 and "cat >/dev/null; " in 命令 and "kill $P" in 命令 and "kill -INT $C" in 命令
 
 
 def test_原尺寸不缩放_颜色对():

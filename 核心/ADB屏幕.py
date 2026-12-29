@@ -174,7 +174,11 @@ class ADB屏幕:
                 # 的连续读取永远命中不了缓存，每步都重新截全屏（实测一个下兵点
                 # 约 10 秒）。模拟器截图约 0.1 秒，行为几乎不变；需要新帧的读取
                 # （点击后反馈）仍显式强制刷新。
-                self._原始截图缓存时间 = self.上次截到时间 = time.monotonic()
+                self._原始截图缓存时间 = time.monotonic()
+                from 模块.截图后端 import 是全黑
+
+                if not 是全黑(原图):      # rc405：模拟器黑屏时录屏流照样给一张黑的，那不叫截到了
+                    self.上次截到时间 = self._原始截图缓存时间
                 self._帧序号 = int(getattr(self, "_帧序号", 0) or 0) + 1
                 录像 = getattr(self, "_战斗录像", None)
                 if 录像 is not None:

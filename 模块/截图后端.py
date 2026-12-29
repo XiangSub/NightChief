@@ -218,6 +218,24 @@ def 解码Gzip原始截图(数据: bytes):
     return 解码PNG截图(解压数据)
 
 
+def 是全黑(图像) -> bool:
+    """整张都是 0。先抽样快速判定，全黑时再做全图确认，兼顾测速与运行期开销。"""
+    return int(图像[::4, ::4].max()) == 0 and int(图像.max()) == 0
+
+
+def 缩略图(图像):
+    """缩成 40×30：雪花、小动画、村民走动都抹掉，只剩大块的样子。"""
+    import cv2
+    import numpy as np
+
+    return cv2.resize(图像, (40, 30), interpolation=cv2.INTER_AREA).astype(np.int16)
+
+
+def 大致没变(缩略A, 缩略B) -> bool:
+    """同一个画面差 0.3～1.4，换了画面差 7 以上（12/27～12/29 的 30 个停机现场）。"""
+    return float(abs(缩略A - 缩略B).mean()) < 2.0
+
+
 def 校验截图帧(
     图像,
     期望尺寸: tuple[int, int] | None = None,
@@ -241,8 +259,7 @@ def 校验截图帧(
     if 期望尺寸 is not None and (宽, 高) != (int(期望尺寸[0]), int(期望尺寸[1])):
         return False, f"尺寸不一致: 期望{期望尺寸[0]}x{期望尺寸[1]}，实际{宽}x{高}"
     if not 允许全黑:
-        # 先抽样快速判定，全黑时再做全图确认，兼顾测速与运行期开销。
-        if int(图像[::4, ::4].max()) == 0 and int(图像.max()) == 0:
+        if 是全黑(图像):
             return False, "画面全黑"
     return True, ""
 

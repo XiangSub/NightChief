@@ -3,6 +3,8 @@
 Mac 的 BlueStacks（rc394，原尺寸）：12/25 实测每秒 30 张，跟 ``screencap`` 逐点一模一样，从画面出现到拿到手
 约 75 毫秒；``screencap`` 一张要 160～300 毫秒，而且每截一次 BlueStacks 就漏一块 16 KB 的内存（一天约 1.6 GB）。
 它一次最多录 180 秒，就在模拟器里循环接着录，接的时候最多空 0.09 秒，16 次对照没有错位。
+rc405：电脑这头没收好尾（管道塞住、程序被杀）时循环会留在模拟器里；输出断了 ``screenrecord`` 照样回报 0，
+以前就每秒重开约 9 次，每次漏 32 KB（12/29 实测），一小时一个多 GB。现在一段录不满几秒就不再接着录。
 
 实体手机（缩小一半）：
 
@@ -40,6 +42,7 @@ class 画面没动(录屏流错误):
 
 
 闲着停了 = "一阵子没人要图，先停掉"
+一段至少几秒 = 5          # 正常一段录满 180 秒；一开就完＝输出断了，没人在看
 
 
 def _清理全部() -> None:
@@ -108,8 +111,9 @@ class 录屏流截图器:
             return self.命令前缀 + [
                 "shell",
                 "-T",
-                f"(while true; do {录屏} || exit 1; done) & P=$!; cat >/dev/null; "
-                "kill $P 2>/dev/null; pkill -INT screenrecord; wait",
+                f"(while true; do S=$SECONDS; {录屏} || exit 1; [ $((SECONDS-S)) -ge {一段至少几秒} ] || exit 1; done) & "
+                # 只收自己这一个：旧的收尾常比新的开张晚，全部都停会把新开的那条也停掉
+                "P=$!; cat >/dev/null; C=$(pgrep -P $P); kill $P 2>/dev/null; kill -INT $C 2>/dev/null; wait",
             ]
         # shell -T（无 PTY）输出二进制安全；cat 等到电脑端 stdin 关闭再结束录屏。
         return self.命令前缀 + [
@@ -215,15 +219,17 @@ class 录屏流截图器:
                 except Exception:
                     pass
         # adb exec-out 结束后手机端 screenrecord 可能残留，显式结束（只结束 screenrecord）。
-        try:
-            subprocess.run(
-                self.命令前缀 + ["shell", "pkill -INT screenrecord"],
-                capture_output=True,
-                timeout=5,
-                env=self._环境,
-            )
-        except Exception:
-            pass
+        # 模拟器的不用：没人看的那一段写不出去就自己停，循环也不会再接。
+        if not self.每段秒:
+            try:
+                subprocess.run(
+                    self.命令前缀 + ["shell", "pkill -INT screenrecord"],
+                    capture_output=True,
+                    timeout=5,
+                    env=self._环境,
+                )
+            except Exception:
+                pass
         with self._锁:
             self._锁.notify_all()
         _活跃流.discard(self)

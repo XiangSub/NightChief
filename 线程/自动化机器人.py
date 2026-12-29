@@ -7283,10 +7283,13 @@ class 自动化机器人:
         卡在主页时待命一认出主页就放行，下一步又失败再进待命，所以从哪一刻起没动过要跨着几次待命记。
         """
         from 工具包 import 模拟器重开
+        from 模块.截图后端 import 是全黑
 
         设备 = getattr(上下文, "设备", None)
         if 设备 is None or 模拟器重开.开了多久秒(getattr(设备, "adb路径", "")) is None:
             return False
+        if 图 is not None and 是全黑(图):
+            图 = None      # 12/29 00:28 模拟器黑屏：截图说截不到、录屏流给一张黑的，轮着来，两边都数不满两分钟
         指纹 = None if 图 is None else hash(图.tobytes())
         上次 = getattr(self, "_画面没动", None)
         # 截不到图：从第一次失败到现在一张都没截到才算。12/26 电脑很挤，截一次要等 70 秒才报失败，
@@ -7301,7 +7304,7 @@ class 自动化机器人:
         if 停了 < (模拟器重开.连不上几秒算死机 if 图 is None else 模拟器重开.画面不动几秒算死机):
             return False
         self._画面没动 = None
-        return self._强行重开模拟器(设备, "两分钟都截不到画面" if 图 is None else f"画面 {停了:.0f} 秒一动不动", 现在, 上下文)
+        return self._强行重开模拟器(设备, "两分钟都截不到画面，或者全黑" if 图 is None else f"画面 {停了:.0f} 秒一动不动", 现在, 上下文)
 
     def _强行重开模拟器(self, 设备, 怎么了: str, 现在: float, 上下文=None) -> bool:
         """卡死了才走这里：正常退 20 秒退不掉就强行结束。一小时最多三次，两次至少隔十分钟。"""
@@ -8784,22 +8787,20 @@ class 自动化机器人:
 
     def _画面没人动(self, 图像, 页面: str) -> bool:
         """停机后卡在认不出的页面：隔 2 分钟看一次，连着几次一模一样就不是有人在玩，也不是在打仗。"""
-        import cv2
-        import numpy as np
+        from 模块.截图后端 import 大致没变, 缩略图
 
-        小 = cv2.resize(图像, (40, 30), interpolation=cv2.INTER_AREA).astype(np.int16)
+        小 = 缩略图(图像)
         旧, 次 = getattr(self, "_复核旧图", None) or (None, 0)
-        没动 = 页面 not in ("战斗中", "搜索对手中", "系统维护") and 旧 is not None and float(np.abs(小 - 旧).mean()) < 2.0
+        没动 = 页面 not in ("战斗中", "搜索对手中", "系统维护") and 旧 is not None and 大致没变(小, 旧)
         self._复核旧图 = (小, 次 + 1 if 没动 else 0)
         return self._复核旧图[1] >= self.没动几次就启动
 
     @staticmethod
     def _一样的画面(旧, 图像, 几秒内: float) -> tuple[bool, tuple]:
-        import cv2
-        import numpy as np
+        from 模块.截图后端 import 大致没变, 缩略图
 
-        小, 现在 = cv2.resize(图像, (40, 30), interpolation=cv2.INTER_AREA).astype(np.int16), time.monotonic()
-        return 旧 is not None and 现在 - 旧[1] < 几秒内 and float(np.abs(小 - 旧[0]).mean()) < 2.0, (小, 现在)
+        小, 现在 = 缩略图(图像), time.monotonic()
+        return 旧 is not None and 现在 - 旧[1] < 几秒内 and 大致没变(小, 旧[0]), (小, 现在)
 
     def _又停在同一处(self, 图像) -> bool:
         """没人动才重新启动，跑一下又停在一模一样的画面：再启动几次都一样，要换个办法（12/26 这样空转了 77 分钟）。"""
