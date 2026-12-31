@@ -451,7 +451,7 @@ class MAA自动更新与镜像回退测试(unittest.TestCase):
     def test_候选下载地址直连优先加加速镜像兜底(self):
         from 工具包.更新检查器 import 构造候选下载地址
 
-        原地址 = "https://github.com/xiang0825/COCauto/releases/download/v2026.12.14-rc211/COCauto-macOS-2026-12-14-rc211.zip"
+        原地址 = "https://github.com/XiangSub/COCauto/releases/download/v2026.12.14-rc211/COCauto-macOS-2026-12-14-rc211.zip"
         with patch.dict(os.environ, {"COCAUTO_UPDATE_MIRROR": "https://mirror.example.com"}, clear=False):
             列表 = 构造候选下载地址(原地址)
         self.assertEqual(列表[0], 原地址)
@@ -490,7 +490,7 @@ class MAA自动更新与镜像回退测试(unittest.TestCase):
             目标 = Path(临时目录) / "pkg.zip"
             with patch("urllib.request.urlopen", side_effect=假打开), patch("time.sleep"):
                 断点下载文件(
-                    "https://github.com/xiang0825/COCauto/releases/download/v2026.12.14-rc211/test.zip",
+                    "https://github.com/XiangSub/COCauto/releases/download/v2026.12.14-rc211/test.zip",
                     目标,
                     最大重试=1,
                 )
@@ -503,7 +503,7 @@ class MAA自动更新与镜像回退测试(unittest.TestCase):
         from 工具包.更新检查器 import 版本发布
         from 应用.应用内更新 import 可Windows脚本自更新
 
-        发布 = 版本发布("rc211", "v2026.12.14-rc211", "rc211", "", "https://github.com/xiang0825/COCauto/releases/tag/v2026.12.14-rc211", "")
+        发布 = 版本发布("rc211", "v2026.12.14-rc211", "rc211", "", "https://github.com/XiangSub/COCauto/releases/tag/v2026.12.14-rc211", "")
         ok_win, _ = 可Windows脚本自更新(发布, 平台="win32")
         ok_mac, _ = 可Windows脚本自更新(发布, 平台="darwin")
         self.assertTrue(ok_win)
@@ -536,7 +536,7 @@ class MAA自动更新与镜像回退测试(unittest.TestCase):
             self.assertIn("last-update.log", win脚本.read_text(encoding="utf-8-sig"))
 
             假脚本 = 目录 / "COCauto-Windows.cmd"
-            假脚本.write_text("@echo off\r\nrem COCauto xiang0825/COCauto\r\n" + "x" * 120, encoding="utf-8")
+            假脚本.write_text("@echo off\r\nrem COCauto XiangSub/COCauto\r\n" + "x" * 120, encoding="utf-8")
             with patch("应用.应用内更新.定位或下载Windows更新脚本", return_value=假脚本), \
                  patch("subprocess.Popen") as 假启动:
                 批处理 = 启动Windows脚本自更新(

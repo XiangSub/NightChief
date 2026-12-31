@@ -8,11 +8,11 @@
 
 **You sleep. It runs your village.**
 
-[![Latest release](https://img.shields.io/github/v/release/xiang0825/NightChief?label=release&color=f59e0b&style=flat-square)](https://github.com/xiang0825/NightChief/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/xiang0825/NightChief/total?label=downloads&color=22c55e&style=flat-square)](https://github.com/xiang0825/NightChief/releases)
+[![Latest release](https://img.shields.io/github/v/release/XiangSub/NightChief?label=release&color=f59e0b&style=flat-square)](https://github.com/XiangSub/NightChief/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/XiangSub/NightChief/total?label=downloads&color=22c55e&style=flat-square)](https://github.com/XiangSub/NightChief/releases)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-3b82f6?style=flat-square)
 
-[**Download**](https://github.com/xiang0825/NightChief/releases/latest) · [中文说明](README.md)
+[**Download**](https://github.com/XiangSub/NightChief/releases/latest) · [中文说明](README.md)
 
 <img src="docs/图片/演示-自动进攻.webp" width="900" alt="NightChief attacking a Clash of Clans base on its own: picks a target, drops lightning, deploys troops and heroes">
 
@@ -44,11 +44,11 @@ It never spends real money or gems, and it never uploads your screenshots, logs 
 
 | Your computer | Download | How |
 |---|---|---|
-| **Mac** (Apple silicon) | [`NightChief-macOS-….zip`](https://github.com/xiang0825/NightChief/releases/latest) | Unzip, then drag `NightChief.app` into Applications. If macOS blocks it, open System Settings → Privacy & Security and click Open Anyway. |
-| **Windows** 10 / 11 (testing) | [`NightChief-Windows.cmd`](https://github.com/xiang0825/NightChief/releases/latest/download/NightChief-Windows.cmd) | Double-click it. It installs the app and puts an icon on your desktop. |
+| **Mac** (Apple silicon) | [`NightChief-macOS-….zip`](https://github.com/XiangSub/NightChief/releases/latest) | Unzip, then drag `NightChief.app` into Applications. If macOS blocks it, open System Settings → Privacy & Security and click Open Anyway. |
+| **Windows** 10 / 11 (testing) | [`NightChief-Windows.cmd`](https://github.com/XiangSub/NightChief/releases/latest/download/NightChief-Windows.cmd) | Double-click it. It installs the app and puts an icon on your desktop. |
 
 1. Install an emulator: [BlueStacks Air](https://www.bluestacks.com/mac) on Mac, BlueStacks or MuMu on Windows, and log in to the game.
 2. Open NightChief and tick **主世界 → 刷资源** (Home Village → farm loot).
 3. Press **开始** (Start) or **F1**. Press **F2** to pause.
 
-Questions? Open an [issue](https://github.com/xiang0825/NightChief/issues). English is fine.
+Questions? Open an [issue](https://github.com/XiangSub/NightChief/issues). English is fine.

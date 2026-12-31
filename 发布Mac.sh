@@ -74,7 +74,7 @@ release_notes() {
 | 🍎 macOS（Apple 芯片） | `NightChief-macOS-….zip` | 解压，把 `NightChief.app` 拖进「应用程序」。第一次打开若提示无法验证开发者，到「系统设置 → 隐私与安全性」点「仍要打开」 |
 | 🪟 Windows 10 / 11（测试中） | `NightChief-Windows.cmd` | 双击，自动装好最新版并在桌面放图标；没有现成的包时会在你的电脑上打一个 exe（约 10～20 分钟） |
 
-`COCauto-` 开头的是同一个程序，给改名前的旧版自动更新用，不用下载。
+rc405 和更早的版本（那时叫 COCauto）收不到这次更新，要自己下载重装一次；设置和记录会接着用。
 
 macOS 版每次都在 BlueStacks 上实打过再发布。Windows 版还没有在真实电脑上完整实测，遇到问题请到 Issues 反馈。
 
@@ -86,7 +86,7 @@ NOTES
 finish_release() {
     local TAG="$1" NAMES
     NAMES="$(gh release view "${TAG}" --json assets --jq '.assets[] | select(.size > 0) | .name')"
-    local WANT WANTS=("NightChief-macOS-.*\.zip" "NightChief-macOS-.*\.zip\.sha256" "NightChief-Windows\.cmd" "COCauto-macOS-.*\.zip" "COCauto-macOS-.*\.zip\.sha256" "COCauto-Windows\.cmd")
+    local WANT WANTS=("NightChief-macOS-.*\.zip" "NightChief-macOS-.*\.zip\.sha256" "NightChief-Windows\.cmd")
     if windows_ci; then WANTS+=("NightChief-Windows-.*\.zip" "NightChief-Windows-.*\.zip\.sha256"); fi
     for WANT in "${WANTS[@]}"; do
         grep -Eq "^${WANT}$" <<<"${NAMES}" || { echo "还缺：${WANT}"; return 1; }
@@ -226,7 +226,6 @@ if [[ ${DO_RELEASE} -eq 1 ]]; then
     DAY="$(date +%Y-%m-%d)"
     TAG="v${DAY//-/.}-${VER}"
     ZIP="NightChief-macOS-${DAY}-${VER}.zip"
-    OLD_ZIP="COCauto-macOS-${DAY}-${VER}.zip"
     git tag -a "${TAG}" -m "NightChief ${TAG}"
     release_notes > "${BUILD_ROOT}/release_notes.md"
     # 先推标签让 Windows 那边开工，再建草稿；草稿几秒就好，Windows 打包要十几分钟。
@@ -234,15 +233,12 @@ if [[ ${DO_RELEASE} -eq 1 ]]; then
     gh release create "${TAG}" --draft --verify-tag --title "NightChief 夜班首领 ${TAG}" --notes-file "${BUILD_ROOT}/release_notes.md" >/dev/null
     (
         cd "${BUILD_ROOT}"
-        rm -f "${ZIP}" "${ZIP}.sha256" "${OLD_ZIP}" "${OLD_ZIP}.sha256"
+        rm -f "${ZIP}" "${ZIP}.sha256"
         # 用刚打好的包，不用 /Applications 里的：后者一启动就可能被系统加上标记。
         ditto -c -k --sequesterRsrc --keepParent dist/NightChief.app "${ZIP}"
         shasum -a 256 "${ZIP}" > "${ZIP}.sha256"
-        # rc403 以前的版本只认 COCauto 开头的包：同一个包用旧名字再放一份，他们才收得到更新。
-        ln -f "${ZIP}" "${OLD_ZIP}"
-        shasum -a 256 "${OLD_ZIP}" > "${OLD_ZIP}.sha256"
-        gh release upload "${TAG}" "${ZIP}" "${ZIP}.sha256" "${OLD_ZIP}" "${OLD_ZIP}.sha256" \
-            "${REPO_ROOT}/NightChief-Windows.cmd" "${REPO_ROOT}/COCauto-Windows.cmd" --clobber -R xiang0825/NightChief
+        gh release upload "${TAG}" "${ZIP}" "${ZIP}.sha256" \
+            "${REPO_ROOT}/NightChief-Windows.cmd" --clobber -R XiangSub/NightChief
     )
     echo "macOS 包和 Windows 一键启动文件已传到草稿：${ZIP}"
     if windows_ci; then wait_windows "${TAG}"; fi

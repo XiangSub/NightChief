@@ -1234,6 +1234,6 @@ python train.py --resume ../runs/train/coc_detect/weights/last.pt
 
 ---
 
-**提示**：本教程覆盖了从零到部署的完整流程。如果遇到问题，请在 [Issues](https://github.com/xiang0825/NightChief/issues) 中反馈！
+**提示**：本教程覆盖了从零到部署的完整流程。如果遇到问题，请在 [Issues](https://github.com/XiangSub/NightChief/issues) 中反馈！
 
 **最后更新**：2026-02-07

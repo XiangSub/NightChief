@@ -15,7 +15,7 @@ exit /b %errorlevel%
 #
 # 要兼容 Windows 自带的 PowerShell 5.1：不能用 ?: 、?? 、&& 这些新语法。
 $ErrorActionPreference = 'Stop'
-$Repo = 'xiang0825/NightChief'      # 原名 xiang0825/COCauto
+$Repo = 'XiangSub/NightChief'
 $ExeName = '部落冲突.exe'
 $AppDir = '部落冲突'
 $Root = $env:COC_INSTALL_DIR

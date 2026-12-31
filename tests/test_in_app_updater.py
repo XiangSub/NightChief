@@ -28,7 +28,7 @@ def test_解析最新发布按平台匹配完整包与SHA256摘要():
         "tag_name": "v2026.12.14-rc209",
         "name": "NightChief v2026.12.14-rc209",
         "body": "notes",
-        "html_url": "https://github.com/xiang0825/NightChief/releases/tag/v2026.12.14-rc209",
+        "html_url": "https://github.com/XiangSub/NightChief/releases/tag/v2026.12.14-rc209",
         "published_at": "2026-12-14T07:00:00Z",
         "draft": False,
         "assets": [
@@ -67,11 +67,11 @@ def test_API遇403限流时自动回退网页302跳转发现新版():
         标签="v2026.12.14-rc209",
         名称="NightChief v2026.12.14-rc209",
         说明="",
-        页面地址="https://github.com/xiang0825/NightChief/releases/tag/v2026.12.14-rc209",
+        页面地址="https://github.com/XiangSub/NightChief/releases/tag/v2026.12.14-rc209",
         发布时间="",
         完整包名="NightChief-Windows-2026-12-14-rc209.zip",
-        完整包地址="https://github.com/xiang0825/NightChief/releases/download/v2026.12.14-rc209/NightChief-Windows-2026-12-14-rc209.zip",
-        校验文件地址="https://github.com/xiang0825/NightChief/releases/download/v2026.12.14-rc209/NightChief-Windows-2026-12-14-rc209.zip.sha256",
+        完整包地址="https://github.com/XiangSub/NightChief/releases/download/v2026.12.14-rc209/NightChief-Windows-2026-12-14-rc209.zip",
+        校验文件地址="https://github.com/XiangSub/NightChief/releases/download/v2026.12.14-rc209/NightChief-Windows-2026-12-14-rc209.zip.sha256",
         sha256摘要="b" * 64,
     )
     with patch("工具包.更新检查器._读取缓存", return_value=("", None)), \
@@ -110,7 +110,7 @@ def test_完整包下载校验解压与版本校验_双平台及错误拦截(tmp
         标签="v2026.12.14-rc209",
         名称="NightChief v2026.12.14-rc209",
         说明="",
-        页面地址="https://github.com/xiang0825/NightChief/releases/tag/v2026.12.14-rc209",
+        页面地址="https://github.com/XiangSub/NightChief/releases/tag/v2026.12.14-rc209",
         发布时间="",
         完整包名="NightChief-Windows-2026-12-14-rc209.zip",
         完整包地址="https://example.com/win.zip",

@@ -10,4 +10,4 @@ from __future__ import annotations
 中文名 = "夜班首领"
 全名 = f"{英文名} {中文名}"
 旧名 = "COCauto"
-仓库 = f"xiang0825/{英文名}"
+仓库 = f"XiangSub/{英文名}"      # rc406（2026-12-31）搬到新账号；应用标识里的旧名字不改，改了设置和权限要重来

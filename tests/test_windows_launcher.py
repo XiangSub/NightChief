@@ -36,7 +36,7 @@ def test_名字和地址与发布流程一致():
     assert "NightChief-Windows-$date-$ver.zip" in 工作流 and '"NightChief-Windows-$($Matches[1])-$($Matches[2])-$($Matches[3])-$($Matches[4]).zip"' in 文
     assert 'TAG="v${DAY//-/.}-${VER}"' in (根 / "发布Mac.sh").read_text(encoding="utf-8")
     assert "$ExeName = '部落冲突.exe'" in 文 and 'name="部落冲突"' in 规格
-    assert "xiang0825/NightChief" in 文 and "'自动脚本.spec'" in 文
+    assert "XiangSub/NightChief" in 文 and "'自动脚本.spec'" in 文
 
 
 @pytest.mark.skipif(not 壳, reason="没有 PowerShell（Mac 上可用 COC_PWSH 指定）")

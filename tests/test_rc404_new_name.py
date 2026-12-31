@@ -14,7 +14,7 @@ from 应用 import 应用内更新
 
 
 def test_名字只写在一个地方():
-    assert (名字.英文名, 名字.中文名, 名字.旧名, 名字.仓库) == ("NightChief", "夜班首领", "COCauto", "xiang0825/NightChief")
+    assert (名字.英文名, 名字.中文名, 名字.旧名, 名字.仓库) == ("NightChief", "夜班首领", "COCauto", "XiangSub/NightChief")
     assert 更新检查器._仓库 == 名字.仓库 and "/NightChief/" in 应用内更新._Windows脚本远端地址
 
 
@@ -62,17 +62,22 @@ def test_更新后程序换成新名字_旧的收进回滚(tmp_path, 现在叫):
     assert [项.name for 项 in (tmp_path / "回滚").iterdir()] == ["NightChief_rc404.app"]
 
 
-# ------------------------------------------------------------ 旧版（rc403 以前）还收得到更新
-def test_发布时新旧两个名字的包都放():
+# ------------------------------------------------------------ rc406：搬到新账号，旧版找不过来，不再多放一份旧名字的
+def test_发布只放新名字的包_传到新地址():
     发 = 读("发布Mac.sh")
-    assert re.search(r'WANTS=\(.*NightChief-macOS-.*COCauto-macOS-', 发) and "xiang0825/NightChief" in 发
+    assert re.search(r'WANTS=\(.*NightChief-macOS-', 发) and "-R XiangSub/NightChief" in 发
+    assert "COCauto-macOS" not in 发 and "COCauto-Windows" not in 发 and not (根 / "COCauto-Windows.cmd").exists()
     assert 'ln -sf NightChief "${APP_PATH}/Contents/MacOS/COCauto"' in 读("打包Mac应用.sh")      # 旧版会检查包里有没有这个文件
 
 
-def test_Windows旧文件名还在_内容跟新的一样():
-    新, 旧 = 读("NightChief-Windows.cmd"), 读("COCauto-Windows.cmd")
-    assert 新 == 旧 and "xiang0825/COCauto" in 新                   # 旧版更新时会核对这行字
-    assert "$Repo = 'xiang0825/NightChief'" in 新 and "Join-Path $env:LOCALAPPDATA 'COCauto'" in 新      # 安装位置不搬
+def test_给人下载和更新用的地方_没有旧账号了():
+    for 文件 in ("README.md", "README.en.md", "NightChief-Windows.cmd", "发布Mac.sh", "工具包/名字.py", "docs/使用说明.md", "docs/更新日志.md"):
+        assert "xiang0825" not in 读(文件), 文件
+
+
+def test_Windows脚本用新地址_安装位置不搬():
+    新 = 读("NightChief-Windows.cmd")
+    assert "$Repo = 'XiangSub/NightChief'" in 新 and "Join-Path $env:LOCALAPPDATA 'COCauto'" in 新      # 安装位置不搬
 
 
 # ------------------------------------------------------------ 看得见的地方不再出现旧名字

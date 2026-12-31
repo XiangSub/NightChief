@@ -17,7 +17,7 @@ The current implementation is a Python/Tkinter Windows application that controls
 - Bound screenshot/log/model memory use and keep long-running process memory observable.
 - Make the version displayed in the UI, executable, source tag, release notes, and downloaded package agree.
 - Check the public GitHub Releases feed at desktop startup without blocking the Tk event loop, expose a manual check, and show an update notice with the release page when a newer build exists.
-- Publish each verified Windows release to `xiang0825/COCauto` with source, package, and SHA-256; refresh the repository home page; after upload verification, remove obsolete local build/release copies while retaining the single runnable root package and user database.
+- Publish each verified Windows release to `XiangSub/NightChief` with source, package, and SHA-256; refresh the repository home page; after upload verification, remove obsolete local build/release copies while retaining the single runnable root package and user database.
 - Build an Android phone app that launches the installed CoC app, pairs with the local Windows agent, shows robot/game state and recent logs, and offers explicit start/pause/stop controls.
 - Check GitHub Releases when the Android app is opened or brought to the foreground and present a clear update notice; do not rely on scheduled tasks or silent installation.
 - Validate battle outcomes from real logs and screenshots. Store strategy feedback only when supported by observed deployment and results; never fabricate results or present a short run as a long-term guarantee.

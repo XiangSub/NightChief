@@ -9,8 +9,8 @@
 **你睡觉，它替你当首领**<br>
 自动找对手、下兵、放技能、收资源、派工人、刷墙。你只要打勾，再按开始。
 
-[![最新版本](https://img.shields.io/github/v/release/xiang0825/NightChief?label=最新版本&color=f59e0b&style=flat-square)](https://github.com/xiang0825/NightChief/releases/latest)
-[![下载次数](https://img.shields.io/github/downloads/xiang0825/NightChief/total?label=下载&color=22c55e&style=flat-square)](https://github.com/xiang0825/NightChief/releases)
+[![最新版本](https://img.shields.io/github/v/release/XiangSub/NightChief?label=最新版本&color=f59e0b&style=flat-square)](https://github.com/XiangSub/NightChief/releases/latest)
+[![下载次数](https://img.shields.io/github/downloads/XiangSub/NightChief/total?label=下载&color=22c55e&style=flat-square)](https://github.com/XiangSub/NightChief/releases)
 ![平台](https://img.shields.io/badge/平台-macOS%20%7C%20Windows-3b82f6?style=flat-square)
 ![价格](https://img.shields.io/badge/价格-免费-64748b?style=flat-square)
 
@@ -45,8 +45,8 @@
 
 | 你的电脑 | 点这里下载 | 怎么装 |
 |---|---|---|
-| 🍎 **Mac**（M1 或更新的芯片） | [最新版本页面](https://github.com/xiang0825/NightChief/releases/latest) → `NightChief-macOS-….zip` | 解压，把 `NightChief.app` 拖进「应用程序」 |
-| 🪟 **Windows** 10 / 11（测试中） | [`NightChief-Windows.cmd`](https://github.com/xiang0825/NightChief/releases/latest/download/NightChief-Windows.cmd) | 双击，自动装好，桌面会多一个图标 |
+| 🍎 **Mac**（M1 或更新的芯片） | [最新版本页面](https://github.com/XiangSub/NightChief/releases/latest) → `NightChief-macOS-….zip` | 解压，把 `NightChief.app` 拖进「应用程序」 |
+| 🪟 **Windows** 10 / 11（测试中） | [`NightChief-Windows.cmd`](https://github.com/XiangSub/NightChief/releases/latest/download/NightChief-Windows.cmd) | 双击，自动装好，桌面会多一个图标 |
 
 <details>
 <summary><b>Mac 第一次打开，提示「无法验证开发者」怎么办？</b></summary>
@@ -65,7 +65,7 @@
 - 有现成的 Windows 包就直接下载安装；没有就在你的电脑上自动打一个，约 10～20 分钟，需要 5 GB 空间，临时文件用完会删掉。
 - 弹出蓝色安全提示时，点「更多信息 → 仍要运行」。
 - 以后双击桌面图标就行，有新版会先问你。更新只换程序，设置和记录都不动。
-- Windows 版还没有在真实电脑上完整测过，遇到问题欢迎到 [Issues](https://github.com/xiang0825/NightChief/issues) 告诉我。
+- Windows 版还没有在真实电脑上完整测过，遇到问题欢迎到 [Issues](https://github.com/XiangSub/NightChief/issues) 告诉我。
 
 </details>
 
@@ -188,7 +188,7 @@
 
 <br>
 
-不用。旧版会照常提示更新，更新后就是 NightChief，设置和记录都还在。旧网址也会自动跳过来。
+要，重新下载装一次就好。项目搬了地方，旧版（rc405 和更早的）找不到新地址，不会提示更新。装好以后设置、记录、账号都还在，之后有新版会照常提示。
 
 </details>
 
@@ -255,7 +255,7 @@
 
 </details>
 
-还有问题？看[使用说明](docs/使用说明.md)，或者到 [Issues](https://github.com/xiang0825/NightChief/issues) 问。
+还有问题？看[使用说明](docs/使用说明.md)，或者到 [Issues](https://github.com/XiangSub/NightChief/issues) 问。
 
 ## 🛠️ 给开发者
 

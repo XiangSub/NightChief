@@ -73,7 +73,7 @@ function Last { $script:Log[-1] }
 
 Reset-World; Main
 Check ((Last) -eq '打开 exe rc202' -and $script:Log -contains '桌面图标') '第一次：下载现成的包并打开'
-Check ($script:Log -contains '下载 https://github.com/xiang0825/NightChief/releases/download/v2026.12.20-rc202/NightChief-Windows-2026-12-20-rc202.zip') '下载地址和发布脚本的命名一致'
+Check ($script:Log -contains '下载 https://github.com/XiangSub/NightChief/releases/download/v2026.12.20-rc202/NightChief-Windows-2026-12-20-rc202.zip') '下载地址和发布脚本的命名一致'
 Check (-not (Test-Path -LiteralPath (Join-Path $Root '数据库'))) '自检产生的空数据库不会带进来'
 Check (-not (Test-Path -LiteralPath (Join-Path $Root 'download'))) '临时文件删掉了'
 
