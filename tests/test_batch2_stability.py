@@ -216,7 +216,7 @@ class 第二批稳定性优化测试(unittest.TestCase):
         self.assertIsNotNone(告警)
         self.assertIn("1600×1200", 告警)
         self.assertIn("16:9", 告警)
-        self.assertIn("实验性", 告警)
+        self.assertIn("1280×720", 告警)      # 要说清楚该怎么设，不是只说不支持
 
         日志 = []
         四比三图 = np.zeros((1200, 1600, 3), dtype=np.uint8)
@@ -253,7 +253,7 @@ class 第二批稳定性优化测试(unittest.TestCase):
         self.assertTrue(检查任务.执行())
         self.assertEqual(len(检查日志), 2)
         self.assertIn("1600×1200", 检查日志[0])
-        self.assertIn("实验性", 检查日志[1])
+        self.assertIn("1280×720", 检查日志[1])
         from 模块.画面几何 import 清除设备尺寸
         清除设备尺寸()
 

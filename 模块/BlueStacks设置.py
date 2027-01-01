@@ -23,6 +23,7 @@ from 工具包.异常记录 import 记录当前异常
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -151,10 +152,64 @@ def 打开ADB(路径: Path = 默认配置路径, *, 检查运行=True) -> bool:
     return True
 
 
-def 保证ADB开着() -> bool:
-    """程序自己重开模拟器以前叫一次：之前一直连得上，说明 ADB 本来就是开的。改不成不影响重开。"""
+锁目录 = 默认配置路径.parent / ".locks"
+
+
+def 放开占着的锁(目录: Path = 锁目录) -> int:
+    """BlueStacks 退了以后、再开以前叫；返回结束了几个。
+
+    它开机太慢时会自己拉起 adb，那个 adb 在它退出后还活着、占着它的锁，再开就马上自己退出
+    （日志「Another process already running」，2027-01-02）。只结束占着这几把锁的 adb，别的一概不碰。
+    """
+    锁们 = [str(锁) for 锁 in Path(目录).glob("bst_plr_*.lock")]
+    if sys.platform != "darwin" or not 锁们:
+        return 0
+    几个 = 0
+    出 = subprocess.run(["/usr/sbin/lsof", "-t", *锁们], capture_output=True, text=True, timeout=20, check=False).stdout
+    for 号 in {int(项) for 项 in 出.split() if 项.isdigit()}:
+        命令 = subprocess.run(["/bin/ps", "-p", str(号), "-o", "command="], capture_output=True, text=True, timeout=10, check=False).stdout
+        if re.match(r"\s*(\S*/)?(hd-)?adb\s", 命令):
+            try:
+                os.kill(号, signal.SIGTERM)
+                几个 += 1
+            except OSError:
+                记录当前异常()
+    return 几个
+
+
+应用标识 = "com.now.gg.BlueStacks"
+
+
+def 别让它打盹() -> bool:
+    """macOS 会把窗口没露出来的程序降到最低优先级（App Nap）。模拟器多半压在别的窗口后面，电脑一忙就慢上百倍。
+
+    2027-01-02 实机：同一台、同样在后面，优先级 4 时一条 ``wm size`` 要 20 秒，写了这一条以后优先级 46、0.1 秒。
+    写的是 BlueStacks 自己的偏好，下次打开它才生效；已经有这一条的不改。返回 True＝这次刚写上。
+    还原：``defaults delete com.now.gg.BlueStacks NSAppSleepDisabled``
+    """
+    if sys.platform != "darwin":
+        return False
+    命令 = lambda *参: subprocess.run(      # noqa: E731
+        ["/usr/bin/defaults", 参[0], 应用标识, "NSAppSleepDisabled", *参[1:]], capture_output=True, timeout=10, check=False).returncode == 0
     try:
-        return sys.platform == "darwin" and 打开ADB()
+        return not 命令("read") and 命令("write", "-bool", "YES")
+    except (OSError, subprocess.SubprocessError):
+        记录当前异常()
+        return False
+
+
+def 打开前准备() -> bool:
+    """程序自己重开模拟器以前叫一次：放开占着的锁、不让它打盹、ADB 打开（之前一直连得上，说明本来就是开的）。
+
+    哪一样没成都不影响重开。返回 True＝这次改了 ADB。
+    """
+    if sys.platform != "darwin":
+        return False
+    别让它打盹()
+    try:
+        if not BlueStacks正在运行() and 放开占着的锁():
+            time.sleep(1.0)
+        return 打开ADB()
     except Exception:
         记录当前异常()
         return False

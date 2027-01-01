@@ -160,6 +160,7 @@ class ADB设备操作类:
     _BlueStacks探测缓存秒数 = 300.0
     # 这个程序开着期间确认过是 BlueStacks 的。电脑挤的时候探测会超时，以前就当成真手机不准操作（2027-01-01）。
     _确认过的BlueStacks: set[tuple[str, str, str]] = set()
+    _探测等几秒 = (5, 10, 20)
 
     _MACOS内存保护最低可用百分比 = 10
     _MACOS内存保护极端可用百分比 = 5
@@ -1297,15 +1298,21 @@ class ADB设备操作类:
 
         def 执行探测(参数: list[str]) -> tuple[int, str, str]:
             命令 = cls.构造设备命令(adb路径, 序列号, 参数)
-            结果 = runner(
-                命令,
-                capture_output=True,
-                timeout=5,
-                check=False,
-                startupinfo=startupinfo,
-                creationflags=creationflags,
-                env=cls._ADB子进程环境(),
-            )
+            for 第几次, 秒 in enumerate(cls._探测等几秒, 1):
+                try:
+                    结果 = runner(
+                        命令,
+                        capture_output=True,
+                        timeout=秒,
+                        check=False,
+                        startupinfo=startupinfo,
+                        creationflags=creationflags,
+                        env=cls._ADB子进程环境(),
+                    )
+                    break
+                except subprocess.TimeoutExpired:      # 电脑挤，没来得及回答；多等一会再问，别就此当成真手机
+                    if 第几次 == len(cls._探测等几秒) or 缓存键 in cls._确认过的BlueStacks:
+                        raise
             stdout = 结果.stdout or b""
             stderr = 结果.stderr or b""
             if isinstance(stdout, bytes):
@@ -4357,8 +4364,10 @@ class ADB设备操作类:
             if not 匹配:
                 continue
             显示ID, 窗口名 = 匹配.groups()
+            # 「切换ID」窗是游戏自己的安卓面板，名字前面多一截「Panel:」。以前认不出包名，就当成游戏不在前台，
+            # 换号窗一打开，点号、点 ✕ 全被自己拦下（rc408）。
             包名匹配 = re.search(
-                r"(?:^|\s)(?:u\d+\s+)?([A-Za-z0-9_.$-]+)/[A-Za-z0-9_.$/-]+",
+                r"(?:^|\s)(?:u\d+\s+)?(?:[A-Za-z]+:)?([A-Za-z0-9_.$-]+)/[A-Za-z0-9_.$/-]+",
                 窗口名,
             )
             return 显示ID, 包名匹配.group(1) if 包名匹配 else ""

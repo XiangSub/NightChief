@@ -439,10 +439,32 @@ def 让开(槽键: str, 秒: float = 让开秒, 现在: float | None = None, 基
     _改槽(槽键, lambda 项: 项.update({"让开到": 现在 + 秒}), 基础根)
 
 
+def 记没看成(原因: str, 现在: float | None = None, 基础根: str | Path | None = None, 版本: str | None = None) -> None:
+    """换号页没打开、号没读出来：以前看到的名单留着，过一阵再看。
+
+    以前记成「没有别的号」，一整天不再看；程序更新了也不去试，界面上也没有别的号可以点
+    （用户 2027-01-02：「我要你彻底解决换号问题，到现在还有」）。
+    """
+    with _锁:
+        索引 = 读取索引(基础根)
+        旧 = 索引.get("名单没看成") if isinstance(索引.get("名单没看成"), dict) else {}
+        版 = 程序版本() if 版本 is None else 版本
+        次 = (int(旧.get("次数") or 0) if 旧.get("版本") == 版 else 0) + 1
+        索引["名单没看成"] = {"时间": time.time() if 现在 is None else float(现在), "次数": 次, "原因": str(原因), "版本": 版}
+        保存索引(索引, 基础根)
+
+
+def 程序版本() -> str:
+    from 模块.异常留证 import 读取版本号
+
+    return str(读取版本号() or "")
+
+
 def 记切换名单(账号们: list[dict[str, Any]], 现在: float | None = None, 基础根: str | Path | None = None) -> None:
     """「切换 ID」页上看到的全部已登录账号，界面拿来提示还有哪个号没进去过。"""
     with _锁:
         索引 = 读取索引(基础根)
+        索引.pop("名单没看成", None)
         索引["切换名单"] = {
             "时间": time.time() if 现在 is None else float(现在),
             "账号": [{"名": str(项.get("名") or ""), "大本营": int(项.get("大本营") or 0)} for 项 in 账号们],

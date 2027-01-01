@@ -29,6 +29,14 @@ def _状态话(卡: 多账号概览.账号卡, 排上了: bool, 运行中: bool,
     return f"{总览数据.多久前(卡.上次看, 现在) or '还没'}看过"
 
 
+def 没看成话(没看成: dict | None, 再看: float, 现在: float) -> str:
+    """只认得出一个号时写在卡片标题旁边：为什么看不到别的号、几点再看。"""
+    if not isinstance(没看成, dict) or not 没看成.get("次数"):
+        return ""
+    何时 = f"{总览数据.时刻文字(再看, 现在)} 再看" if 再看 > 现在 else "下一轮再看"
+    return f"还没看到别的号：{没看成.get('原因') or '换号窗没读出来'}；{何时}，停止再开始就马上看"
+
+
 class 账号块(QFrame):
     def __init__(self, 点了换):
         super().__init__()
@@ -109,7 +117,7 @@ class 我的账号(卡片):
         self._运行中 = self._分主副 = False
 
     def 写(self, 卡们: list[多账号概览.账号卡], *, 轮流: bool, 想换到: dict | None, 运行中: bool,
-          建议: dict | None = None, 现在: float | None = None):
+          建议: dict | None = None, 没看成: str = "", 现在: float | None = None):
         现在 = time.time() if 现在 is None else 现在
         self._运行中 = 运行中
         while len(self.块们) < len(卡们):
@@ -122,7 +130,7 @@ class 我的账号(卡片):
                 块.写(卡们[序], 多个, _是这个(想换到, 卡们[序]), 运行中, 现在, self._分主副)
         self.副.setText(
             ("轮流托管已开" if 轮流 else "轮流托管没开，只跑现在这个") if 多个
-            else "" if 卡们 else "开始挂机后，会认出现在是哪个号")
+            else 没看成 if 卡们 else "开始挂机后，会认出现在是哪个号")
         self.setToolTip("" if 多个 else "在游戏的「设置 → 切换账号」里再登录一个号，这里就会多一块")
         话 = 建议话(建议, 卡们, 现在) if 多个 else ""
         self.建议行.设置文本(话)

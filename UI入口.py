@@ -174,6 +174,9 @@ def main() -> int:
         被请退就收拾好再走(lambda: 应用.exit(0), 内置AI.停下)
         看护 = 建看护()
         if 看护 is not None:
+            from 模块 import BlueStacks设置
+
+            threading.Thread(target=BlueStacks设置.别让它打盹, name="模拟器不打盹", daemon=True).start()
             看护计时 = QTimer(应用)
             看护计时.timeout.connect(lambda: 看护.更新(控制器.状态 == 状态运行中))
             看护计时.start(5000)

@@ -249,7 +249,7 @@ def test_内置AI开起来了却记不下进程号_不丢下它(monkeypatch, tmp
 def test_点账号卡片时断线_当成可能点到了(monkeypatch):
     关 = []
     for 名, 值 in {"_打开设置": lambda 上: {"标签": "#AAA"}, "核对": lambda *a: {}, "挑卡片": lambda *a: {"y": 300, "点": (500, 300)},
-                 "_打开名单": lambda 上: NS(名单=({"名": "乙"},)), "_关闭": lambda 上: 关.append(1)}.items():
+                 "_打开名单": lambda 上: NS(名单=({"名": "乙"},), 到底=True), "_关闭": lambda 上: 关.append(1)}.items():
         monkeypatch.setattr(切换账号, 名, 值)
     monkeypatch.setattr(多账号隔离, "记切换名单", lambda *a: None)
     上 = NS(点击已确认安全按钮=Mock(side_effect=RuntimeError("device offline")), 脚本延时=lambda *_: None)

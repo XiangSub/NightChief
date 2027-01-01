@@ -5455,16 +5455,16 @@ class 自动化机器人:
             现在, 索引 = time.time(), 多账号隔离.读取索引()
             self._听换号参谋(上下文, 索引, 现在)
             定 = self._要换去()
-            看名单 = 定 is None and 轮流换号.该看名单(索引, 现在)
+            看名单 = 定 is None and 轮流换号.该看名单(
+                索引, 现在, 多账号隔离.程序版本(), 刚开始=not getattr(self, "_这次看过名单", False))
             if 定 is None and not 看名单:
                 return
             if not self._日常任务前确认主世界(上下文, 检测登录, "看账号前"):
                 return
             if 看名单:
-                名单 = 切换账号.看名单(上下文)
-                if 名单 is None:
-                    多账号隔离.记切换名单([])       # 没绑 Supercell ID 或打不开，明天再看
-                elif len(名单) > 1:
+                self._这次看过名单 = True
+                名单 = 切换账号.看名单(上下文)      # 没读出来的，它自己记下过多久再看
+                if 名单 is not None and len(名单) > 1:
                     上下文.置脚本状态(f"这台电脑上登录了 {len(名单)} 个号，总览页的「我的账号」里可以换")
                 return
         except Exception as 异常:
@@ -5722,6 +5722,9 @@ class 自动化机器人:
             多账号隔离.让开(原来的["槽键"])
         上下文.置脚本状态(f"换号：{原因}，切到{多账号隔离.称呼(目标)}")
         结果 = 切换账号.点到(上下文, 目标)
+        if 结果 == "打不开":
+            上下文.置脚本状态("「切换ID」没打开，再试一次")
+            结果 = 切换账号.点到(上下文, 目标)
         多账号隔离.想换到(取消=True)
         if 结果 == "点了":
             raise 换号后重新开始(目标, 原来的)
@@ -7177,7 +7180,7 @@ class 自动化机器人:
         记录.append(现在)
         from 模块 import BlueStacks设置
 
-        BlueStacks设置.保证ADB开着()
+        BlueStacks设置.打开前准备()
         if not 崩溃看护.打开模拟器():
             return None
         self.记录日志("模拟器已重新打开，等它启动好再接着做", 300)
@@ -7238,6 +7241,21 @@ class 自动化机器人:
                    + "；现在没在打，关掉重开一次（约一分半钟）", 420)
         return self._关掉重开模拟器(上下文, 检测登录, 现在)
 
+    @staticmethod
+    def _统一DPI(上下文, 检测登录) -> bool:
+        """开始时游戏已经开着，开游戏那一步没敢改 DPI；这时在村里、没在打仗，补上。
+
+        换号窗、断线窗的样子跟着 DPI 变，统一以后每台电脑都跟一直在测的那台一样。改了以后游戏会自己重新载入，等它进村。
+        """
+        from 模块 import 模拟器画面
+
+        睡 = lambda 秒: 上下文.脚本延时(int(秒 * 1000))      # noqa: E731
+        if not 模拟器画面.统一DPI(getattr(上下文, "设备", None), 上下文.置脚本状态, 睡):
+            return True
+        睡(3.0)
+        生命周期.丢弃旧帧(上下文)
+        return bool(检测登录.执行(首次登录=False))
+
     def _换模拟器帧率(self) -> None:
         """BlueStacks 刚退干净、还没打开：照设置把帧率降到 30，或者改回原来的。改不成不影响重开。"""
         try:
@@ -7260,7 +7278,7 @@ class 自动化机器人:
         """BlueStacks 开机太慢会自己关掉 ADB（rc407）：重开时先打开，被关了再重开一次。只有 macOS 的改得到它的设置。"""
         from 模块 import BlueStacks设置
 
-        return {"关了ADB": BlueStacks设置.ADB关着, "开ADB": BlueStacks设置.保证ADB开着} if sys.platform == "darwin" else {}
+        return {"关了ADB": BlueStacks设置.ADB关着, "开ADB": BlueStacks设置.打开前准备} if sys.platform == "darwin" else {}
 
     def _关掉重开模拟器(self, 上下文, 检测登录, 起: float) -> bool:
         from 工具包 import 模拟器重开
@@ -8182,6 +8200,8 @@ class 自动化机器人:
                 return
             if not self._接管启动时战斗(上下文, 检测登录):
                 return
+            if not self._统一DPI(上下文, 检测登录):
+                return
 
             设置 = self.设置
             # 每次重开任务自动刷新清障/日常/托管冷却：确保先实际运行一次后再开启冷却，不被上次遗留冷却挡住
@@ -8588,7 +8608,7 @@ class 自动化机器人:
 
     def _任务流程(self):
         """主任务逻辑；初始化失败也必须留下可诊断的停止状态。"""
-        上下文 = None
+        上下文, self._这次看过名单 = None, False
         try:
             设置, 上下文 = self._初始化任务上下文()
             self._当前上下文 = 上下文

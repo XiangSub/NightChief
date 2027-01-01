@@ -110,6 +110,19 @@ def 能用的招(图: np.ndarray, 字们) -> list[tuple[str, tuple[int, int]]]:
     return [*招们, *((招, 点) for 招, 点 in (("点中间", 点中间), ("点下面", 点下面)) if not 是颗按钮(图, 点))]
 
 
+def 是开场(图: np.ndarray) -> bool:
+    """全黑，或者黑底正中一块 SUPERCELL 白字：游戏在载入，点了也没用，只能等。
+
+    2027-01-02：电脑忙的时候这张停了四十多秒，被当成没见过的画面点了一下，还把「点中间」当经验记住了。
+    最上面那条不看：游戏还没画出来时，安卓的时间和图标还在。
+    """
+    灰 = cv2.cvtColor(图, cv2.COLOR_BGR2GRAY)[int(图.shape[0] * 0.06):]
+    高, 宽 = 灰.shape
+    亮 = 灰 >= 150
+    中间 = 亮[int(高 * 0.3):int(高 * 0.7), int(宽 * 0.36):int(宽 * 0.64)]
+    return float((灰 < 40).mean()) >= 0.88 and int(中间.sum()) >= 0.99 * int(亮.sum())
+
+
 def _有反应(前: np.ndarray, 后: np.ndarray) -> bool:
     缩 = lambda 图: cv2.cvtColor(cv2.resize(图, (160, 120), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY).astype(np.int16)  # noqa: E731
     return float((np.abs(缩(前) - 缩(后)) > 28).mean()) >= 点了有反应
@@ -233,6 +246,9 @@ def 看一眼(上下文, 场合: str, 图, 页面: str) -> bool:
     except Exception:
         记录当前异常()
     if 图 is None or _不能动手(上下文) or getattr(上下文, "_正在摸索", False) is True:
+        return False
+    if 是开场(图):
+        记.从 = 0.0
         return False
     try:
         if 页面 == "开卡包" or 现在 - 记.从 >= 学会了等几秒 and _是卡牌教程(上下文, 图):

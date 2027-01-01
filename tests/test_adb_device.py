@@ -1521,16 +1521,23 @@ FocusedWindows:
                 return 结果(bs列表)
             if 命令[-2:] == ["shell", "getprop"]:
                 调用次数["getprop"] += 1
-                if 调用次数["getprop"] == 1:
+                if 调用次数["getprop"] <= 超时几次:
                     raise subprocess.TimeoutExpired(命令, 5)
                 return 结果(b"[ro.product.brand]: [samsung]\n[ro.bluestacks.version]: [5.21.100]\n")
             return 结果()
 
+        超时几次 = len(ADB设备操作类._探测等几秒)      # 每次都问不到才当真手机（rc408）
         首次 = ADB设备操作类.扫描设备(ADB, runner=超时后恢复Runner)
         self.assertTrue(首次[0].疑似实体设备)
         次次 = ADB设备操作类.扫描设备(ADB, runner=超时后恢复Runner)
         self.assertFalse(次次[0].疑似实体设备)
-        self.assertEqual(调用次数["getprop"], 2)
+        self.assertEqual(调用次数["getprop"], 超时几次 + 1)
+
+        # 电脑挤、只有第一次没来得及回答：多等一会再问，当场就认得出是模拟器
+        ADB设备操作类.清除BlueStacks探测缓存("127.0.0.1:5555")
+        ADB设备操作类._确认过的BlueStacks.clear()
+        调用次数["getprop"], 超时几次 = 0, 1
+        self.assertFalse(ADB设备操作类.扫描设备(ADB, runner=超时后恢复Runner)[0].疑似实体设备)
 
     def test_macOS候选ADB路径包含BlueStacksAir和MuMuMac版(self):
         with patch("模块.ADB设备操作类.sys.platform", "darwin"), \

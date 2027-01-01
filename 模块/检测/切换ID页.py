@@ -22,7 +22,7 @@ import numpy as np
 参考宽, 参考高 = 800, 600
 _看宽, _看高 = 400, 225                # 找面板用的小图
 _认字宽 = 1000                         # 名单那一条放大到这么宽再认字
-_本数 = re.compile(r"(\d{1,2})\s*[级級]?\s*大本[营營]|大本[营營]\D{0,4}(\d{1,2})|town\s*hall\D{0,3}(\d{1,2})", re.I)
+_本数 = re.compile(r"(\d{1,2})\s*[级級及]?\s*大本[营營宫宮管萱]?|大本[营營宫宮]\D{0,4}(\d{1,2})|town\s*hall\D{0,3}(\d{1,2})", re.I)
 # 要认整句：ID 名里带 Other、Login 的号也有
 _界线 = re.compile(r"^\W*其他\s*(账号|帳號|id)|^\W*other\s+(ids?|accounts?)\W*$|(登录|登入|登錄|log\s*in(\s+to)?)\s*supercell", re.I)
 
@@ -33,6 +33,7 @@ class 切换页:
     小窗: bool                               # True＝右侧小窗，False＝整页
     关: tuple[int, int] | None               # ✕ 在哪，800×600
     名单: tuple[dict, ...] = ()              # {名, 大本营, 点, y}，从上到下
+    到底: bool = False                       # 看得到「其他账号」那条线，下面没有别的号了
 
     @property
     def 往下翻(self) -> tuple[tuple[int, int], tuple[int, int]]:
@@ -63,7 +64,7 @@ def _找名单区(小: np.ndarray) -> tuple[int, int] | None:
     if not 列[-4:].all():
         return None
     左 = _连着的一段(列, _看宽 - 1, 40)          # 头像叠成一列时那几列不够亮，最宽约 30 格
-    if not 0.20 <= (_看宽 - 左) / _看宽 <= 0.72:
+    if not 0.10 <= (_看宽 - 左) / _看宽 <= 0.80:            # 小窗宽 400dp：2560×1440、160 DPI 只占 16%，800×600 占一半
         return None
     行 = 浅[:, 左 + 3:_看宽 - 2].mean(axis=1) >= 0.42
     上 = _连着的一段(行, _看高 - 1, 8)
@@ -88,7 +89,7 @@ def _找叉(图: np.ndarray, 区: tuple[int, int, int, int]) -> tuple[float, flo
     高 = 图.shape[0]
     for 序 in range(1, 数):
         x, y, 宽, 长, 面 = (int(值) for 值 in 态[序])
-        if not (高 * 0.014 <= 宽 <= 高 * 0.09 and 0.75 <= 宽 / max(1, 长) <= 1.33 and 0.10 <= 面 / (宽 * 长) <= 0.62):
+        if not (高 * 0.010 <= 宽 <= 高 * 0.09 and 0.75 <= 宽 / max(1, 长) <= 1.33 and 0.10 <= 面 / (宽 * 长) <= 0.62):
             continue
         if _像叉(标[y:y + 长, x:x + 宽] == 序):
             return 左 + float(心[序][0]), 上 + float(心[序][1])
@@ -171,4 +172,4 @@ def 认(图: np.ndarray, 引擎) -> 切换页 | None:
     块 = 图[上:, 左:]
     项们 = _认字(引擎, 块, min(4.0, _认字宽 / max(1, 块.shape[1])))
     名单 = 解析名单(项们, lambda x, y: (round((x + 左) * 参考宽 / 宽), round((y + 上) * 参考高 / 高)))
-    return 切换页(页.名单区, 页.小窗, 页.关, tuple(名单))
+    return 切换页(页.名单区, 页.小窗, 页.关, tuple(名单), any(_界线.search(项[0]) for 项 in 项们))

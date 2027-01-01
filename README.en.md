@@ -48,6 +48,7 @@ It never spends real money or gems, and it never uploads your screenshots, logs 
 | **Windows** 10 / 11 (testing) | [`NightChief-Windows.cmd`](https://github.com/XiangSub/NightChief/releases/latest/download/NightChief-Windows.cmd) | Double-click it. It installs the app and puts an icon on your desktop. |
 
 1. Install an emulator: [BlueStacks Air](https://www.bluestacks.com/mac) on Mac, BlueStacks or MuMu on Windows, and log in to the game.
+   On BlueStacks any resolution works: the app switches the inside of the emulator to 1280×720 by itself. On MuMu pick a 16:9 resolution such as 1280×720 or 1920×1080.
 2. Open NightChief and tick **主世界 → 刷资源** (Home Village → farm loot).
 3. Press **开始** (Start) or **F1**. Press **F2** to pause.
 
