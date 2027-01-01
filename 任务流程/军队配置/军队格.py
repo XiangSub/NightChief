@@ -28,6 +28,8 @@ from 工具包.异常记录 import 记录当前异常
 from 任务流程.军队配置 import 兵种资料, 出战英雄
 from 任务流程.日常 import 日常公共
 from 模块.公共 import 任务端口
+from 模块.公共.阵容预设 import 攻城先后, 是空军
+from 模块.公共.阵容预设 import 空中兵 as 空中兵  # noqa: F401  # 老地方也取得到
 
 任务键 = "army_slots"
 链接头 = "https://link.clashofclans.com/en?action=CopyArmy&army="
@@ -50,7 +52,6 @@ from 模块.公共 import 任务端口
 换掉至少好 = 5.0                       # 评分（和学习页一样的分）至少高这么多，才去换掉存着的
 最多格数 = 8
 
-空中兵 = {"飞龙", "雷龙", "飞龙宝宝", "苍蝇", "气球兵", "龙骑士", "天狗", "超级飞龙"}
 
 
 # ---------------------------------------------------------------- 编号和链接
@@ -117,6 +118,9 @@ def 算计划(配置: dict, 容量: dict, 关键, 解锁: set[int], 按个数分
     计划 = {}
     for 区 in ("兵种", "法术", "攻城"):
         要 = {名: 数 for 名, 数 in (配置.get(区) or {}).items() if 编号(名) in 解锁}
+        if 区 == "攻城" and not 要 and 配置.get(区):
+            要 = {名: 1 for 名 in 攻城先后("", 是空军(计划["兵种"])) if 编号(名) in 解锁}
+            要 = dict(list(要.items())[:1])
         if not 要:
             if 区 == "攻城":
                 continue
@@ -137,11 +141,6 @@ def 算计划(配置: dict, 容量: dict, 关键, 解锁: set[int], 按个数分
             return None
         计划[区] = {名: int(数) for 名, 数 in 分.items()}
     return 计划
-
-
-def 是空军(兵: dict) -> bool:
-    总 = sum(数 * 兵种资料.人口(名) for 名, 数 in 兵.items())
-    return sum(数 * 兵种资料.人口(名) for 名, 数 in 兵.items() if 名 in 空中兵) >= 总 * 0.6 > 0
 
 
 def 配援兵(计划: dict, 容量: dict, 解锁: set[int]) -> dict | None:

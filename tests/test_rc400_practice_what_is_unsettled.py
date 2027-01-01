@@ -44,11 +44,11 @@ def test_正式场不拿来练_都有结论了就照平常(脑, monkeypatch):
     assert 战斗学习.没结论的() == frozenset() and _抽(脑, 练手=True) == _抽(脑)
 
 
-def test_三处挑打法都知道是不是在练手():
+def test_每处挑打法都知道是不是在练手():
     from pathlib import Path
 
     根 = Path(战斗学习.__file__).parents[2] / "任务流程" / "主世界打鱼"
-    for 名, 几处 in (("进攻.py", 2), ("进攻_选目标.py", 1)):
+    for 名, 几处 in (("进攻.py", 3), ("进攻_选目标.py", 1)):
         文 = (根 / 名).read_text(encoding="utf-8")
         assert 文.count("战斗学习.挑(") == 文.count('练手=getattr(上下文, "_仓库满了只练手", False) is True') == 几处
 

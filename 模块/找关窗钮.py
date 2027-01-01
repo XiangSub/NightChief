@@ -24,7 +24,8 @@ def 找红叉(图: np.ndarray) -> tuple[int, int] | None:
     候选 = []
     for 廓 in cv2.findContours(红, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
         x, y, 宽, 高 = cv2.boundingRect(廓)
-        if not (18 <= 宽 <= 46 and 20 <= 高 <= 52 and 0.6 <= 宽 / 高 <= 1.35) or cv2.contourArea(廓) < 0.72 * 宽 * 高:
+        # 看外廓：「设置」窗那颗小，白叉把红底切开，按实际面积只有 0.48（2027-01-01）
+        if not (18 <= 宽 <= 46 and 20 <= 高 <= 52 and 0.6 <= 宽 / 高 <= 1.35) or cv2.contourArea(cv2.convexHull(廓)) < 0.72 * 宽 * 高:
             continue
         格, 色 = 块[y:y + 高, x:x + 宽], hsv[y:y + 高, x:x + 宽]
         白 = 格.min(axis=2) > 175

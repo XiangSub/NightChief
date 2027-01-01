@@ -83,21 +83,28 @@ def 正常退出(等秒: float = 60.0, 睡: Callable[[float], object] = time.sle
 
 
 def 打开并等连上(执行: Callable[[list[str]], object], 停了: Callable[[], bool], 等秒: float = 240.0,
-            睡: Callable[[float], object] = time.sleep) -> bool:
+            睡: Callable[[float], object] = time.sleep, 关了ADB: Callable[[], bool] = lambda: False,
+            开ADB: Callable[[], object] = lambda: None) -> bool:
     """``执行`` 是设备的 adb 命令；安卓报开机完成、前台有画面才算连上。
 
     刚退出就打开，系统会把这一次吞掉、命令还照样报成功（12/23 实测），所以没看到它在跑就再开。
-    停了挂机也先把它打开，不能退掉就不管。
+    停了挂机也先把它打开，不能退掉就不管。开机太慢时 BlueStacks 会自己把 ADB 关掉，那就再重开一次（rc407）。
     """
-    止 = time.monotonic() + 等秒
+    止, 为ADB重开过 = time.monotonic() + 等秒, False
     睡(2.0)
     while time.monotonic() < 止:
         if not 崩溃看护.模拟器在跑():
+            开ADB()
             崩溃看护.打开模拟器()
             睡(5.0)
             continue
         if 停了():
             return False
+        if not 为ADB重开过 and 关了ADB():
+            为ADB重开过 = True
+            if 正常退出(等秒=20.0, 睡=睡) or 强行结束(睡=睡):
+                止 = time.monotonic() + 等秒
+            continue
         try:
             出 = 执行(["shell", "getprop sys.boot_completed; dumpsys window | grep -m1 mCurrentFocus"])
             文 = 出.decode("utf-8", errors="replace") if isinstance(出, bytes) else str(出 or "")

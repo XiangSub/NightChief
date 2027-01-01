@@ -263,6 +263,8 @@ def 保存(上下文, 学习记录: dict, 图片库=None) -> dict | None:
             "参加比较": getattr(上下文, "本场参加比较", False) is True,
             "原本方向": getattr(上下文, "本场原本方向", "") or 方向,
             "下兵顺序": getattr(上下文, "本场下兵顺序", "") or None,
+            "攻城": getattr(上下文, "本场攻城机器", "") or None,
+            "攻城先后": getattr(上下文, "本场攻城先后", "") or None,
             **_地面打法项(getattr(上下文, "本场地面打法", None), float(getattr(上下文, "_本场铺开宽", 0.0) or 0.0),
                       int(getattr(上下文, "本场进攻方向数量", 1) or 1)),
             "技能时机": getattr(上下文, "_主世界技能学习策略", "") or None,

@@ -1095,9 +1095,10 @@ class 自动化机器人:
         截止时间 = time.monotonic() + 超时秒
         连续确认 = 0
         上次状态 = None
+        from 任务流程 import 没见过的画面
         from 任务流程.主世界打鱼 import 奖励宝箱
 
-        已试宝箱 = 0
+        已试宝箱 = 动过几回 = 0
         while time.monotonic() < 截止时间:
             if 停止事件 is not None and 停止事件.is_set():
                 return False
@@ -1156,6 +1157,10 @@ class 自动化机器人:
                     except Exception as 异常:
                         已试宝箱 = 奖励宝箱.一场最多几个
                         上下文.置脚本状态(f"战后宝箱处理异常，继续原流程：{异常}")
+                if 动过几回 < 6 and 没见过的画面.看一眼(上下文, "打完仗", getattr(上下文, "_点击识别截图", None), 页面):
+                    动过几回 += 1
+                    截止时间 = max(截止时间, time.monotonic() + 20.0)
+                    continue
             if hasattr(上下文, "脚本延时"):
                 高置信主页 = 连续确认 == 1 and 可信度 >= 0.95 and getattr(结果,"世界",None) == "主世界"
                 上下文.脚本延时(250 if 高置信主页 else 500)
@@ -5959,6 +5964,8 @@ class 自动化机器人:
             上下文.置脚本状态(
                 "页面保护已进入只读恢复等待；继续复核画面，不发送游戏输入"
             )
+        from 任务流程 import 没见过的画面
+
         连续安全页面帧 = 0
         连续安全页面键 = None
         连续安全页面开始时间 = None
@@ -6585,6 +6592,12 @@ class 自动化机器人:
                     if self.停止事件.wait(timeout=0.5):
                         break
                     continue
+                # rc407：没有红叉、没有「取消」的（开卡包、送东西的动画、新活动介绍）自己一样样试，试成了记下来
+                if 允许断线重连 and not 已推进剧情 and getattr(上下文, "op", None) is not None and 没见过的画面.看一眼(
+                        上下文, "待命", getattr(上下文, "_点击识别截图", None), 页面):
+                    if self.停止事件.wait(timeout=0.5):
+                        break
+                    continue
                 # rc318：可选本地AI视觉救场——仅当用户主动开启本地模型辅助、常规弹窗/剧情清理
                 # 均未恢复且已待命超 25 秒、未触发宝石保护时调用，所有坐标必过本地红线护栏。
                 if (
@@ -7162,6 +7175,9 @@ class 自动化机器人:
         if not 状态["模拟器没了"] or len(记录) >= 3 or (记录 and 现在 - 记录[-1] < 180.0):
             return None
         记录.append(现在)
+        from 模块 import BlueStacks设置
+
+        BlueStacks设置.保证ADB开着()
         if not 崩溃看护.打开模拟器():
             return None
         self.记录日志("模拟器已重新打开，等它启动好再接着做", 300)
@@ -7239,6 +7255,13 @@ class 自动化机器人:
         except Exception:
             记录当前异常()
 
+    @staticmethod
+    def _看着ADB() -> dict:
+        """BlueStacks 开机太慢会自己关掉 ADB（rc407）：重开时先打开，被关了再重开一次。只有 macOS 的改得到它的设置。"""
+        from 模块 import BlueStacks设置
+
+        return {"关了ADB": BlueStacks设置.ADB关着, "开ADB": BlueStacks设置.保证ADB开着} if sys.platform == "darwin" else {}
+
     def _关掉重开模拟器(self, 上下文, 检测登录, 起: float) -> bool:
         from 工具包 import 模拟器重开
 
@@ -7258,7 +7281,7 @@ class 自动化机器人:
             return bool(检测登录.执行(首次登录=False))
         self._模拟器是我们关的 = True
         self._换模拟器帧率()
-        连上 = 模拟器重开.打开并等连上(lambda 令: 设备.执行(令, timeout=15), self.停止事件.is_set, 睡=睡)
+        连上 = 模拟器重开.打开并等连上(lambda 令: 设备.执行(令, timeout=15), self.停止事件.is_set, 睡=睡, **self._看着ADB())
         self._模拟器是我们关的 = not 连上
         if not 连上:
             上下文.页面恢复失败 = True
@@ -7328,7 +7351,7 @@ class 自动化机器人:
             return False
         self._模拟器是我们关的 = True
         self._换模拟器帧率()
-        连上 = 模拟器重开.打开并等连上(lambda 令: 设备.执行(令, timeout=15), lambda: False, 睡=睡)
+        连上 = 模拟器重开.打开并等连上(lambda 令: 设备.执行(令, timeout=15), lambda: False, 睡=睡, **self._看着ADB())
         self._模拟器是我们关的 = not 连上
         if 上下文 is not None and 连上:
             设备.设置目标包名(设备._目标包名)

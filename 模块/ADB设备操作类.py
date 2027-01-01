@@ -158,6 +158,8 @@ class ADB设备操作类:
     _BlueStacks探测缓存: dict[tuple[str, str, str], tuple[bool, float]] = {}
     _BlueStacks探测缓存锁 = threading.Lock()
     _BlueStacks探测缓存秒数 = 300.0
+    # 这个程序开着期间确认过是 BlueStacks 的。电脑挤的时候探测会超时，以前就当成真手机不准操作（2027-01-01）。
+    _确认过的BlueStacks: set[tuple[str, str, str]] = set()
 
     _MACOS内存保护最低可用百分比 = 10
     _MACOS内存保护极端可用百分比 = 5
@@ -1222,7 +1224,9 @@ class ADB设备操作类:
         with cls._BlueStacks探测缓存锁:
             if not 目标序列号:
                 cls._BlueStacks探测缓存.clear()
+                cls._确认过的BlueStacks.clear()
                 return
+            cls._确认过的BlueStacks -= {键 for 键 in cls._确认过的BlueStacks if 键[1] == 目标序列号}
             待删 = [键 for 键 in cls._BlueStacks探测缓存 if 键[1] == 目标序列号]
             for 键 in 待删:
                 cls._BlueStacks探测缓存.pop(键, None)
@@ -1314,6 +1318,7 @@ class ADB设备操作类:
             if 使用缓存:
                 with cls._BlueStacks探测缓存锁:
                     cls._BlueStacks探测缓存[缓存键] = (判定, time.monotonic())
+                    (cls._确认过的BlueStacks.add if 判定 else cls._确认过的BlueStacks.discard)(缓存键)
             return 判定
 
         getprop成功 = False
@@ -1322,7 +1327,9 @@ class ADB设备操作类:
             getprop成功 = 返回码 == 0
             if getprop成功 and cls._解析BlueStacks属性输出(输出):
                 return 写入缓存(True)
-        except (ADB错误, OSError, subprocess.TimeoutExpired):
+        except subprocess.TimeoutExpired:
+            return 使用缓存 and 缓存键 in cls._确认过的BlueStacks      # 没问到，不是「不是」
+        except (ADB错误, OSError):
             return False
 
         try:
@@ -1341,7 +1348,9 @@ class ADB设备操作类:
                 or "permission denied" in 合并低
             ):
                 return 写入缓存(False)
-        except (ADB错误, OSError, subprocess.TimeoutExpired):
+        except subprocess.TimeoutExpired:
+            return 使用缓存 and 缓存键 in cls._确认过的BlueStacks
+        except (ADB错误, OSError):
             return False
         return False
 

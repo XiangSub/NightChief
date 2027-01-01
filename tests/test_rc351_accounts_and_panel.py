@@ -210,22 +210,23 @@ def test_看够次数时只说要看标签_自己不切(库):
 
 
 # ------------------------------------------------------------ 换号页
-名单文字 = [("切换ID", (586, 74)), ("SomeSupercellName", (545, 159)), ("BetaAlt", (529, 192)), ("27", (746, 187)),
-        ("19级大本营", (507, 222)), ("OtherIdName", (536, 302)), ("AlphaKing", (514, 333)), ("16级大本营", (506, 366)),
-        ("其他账号", (580, 440)), ("登录Supercell ID", (558, 550))]
+def _切换页():
+    from 模块.检测 import 切换ID页
+
+    return 切换ID页.切换页((381, 40, 800, 600), False, (35, 53), (
+        {"名": "BetaAlt", "大本营": 19, "点": (529, 207), "y": 207}, {"名": "AlphaKing", "大本营": 16, "点": (514, 350), "y": 350}))
 
 
-def test_认名单_登录按钮不算():
+def test_挑卡片_重名分不清就不点():
+    """名单怎么从截图里认出来，见 test_rc407_switch_panel。"""
     from 任务流程.日常 import 切换账号
 
-    名单 = 切换账号.解析名单(名单文字 + [("18级大本营", (506, 580))])
-    assert [(卡["名"], 卡["大本营"]) for 卡 in 名单] == [("BetaAlt", 19), ("AlphaKing", 16)]
-    assert all(卡["y"] < 400 for 卡 in 名单)
+    名单 = _切换页().名单
     assert 切换账号.挑卡片(名单, {"显示名": "AlphaKing"})["大本营"] == 16
     assert 切换账号.挑卡片(名单, {"显示名": "认不出的字", "大本营": 19})["名"] == "BetaAlt"
     assert 切换账号.挑卡片(名单, {"显示名": "没有的号", "大本营": 12}) is None
     同名 = [{"名": "Same", "大本营": 16, "y": 190}, {"名": "Same", "大本营": 16, "y": 330}]
-    assert 切换账号.挑卡片(同名, {"显示名": "Same", "大本营": 16}) is None      # 分不清就不点
+    assert 切换账号.挑卡片(同名, {"显示名": "Same", "大本营": 16}) is None
 
 
 def test_认名片_只认标签那一行():
@@ -244,27 +245,29 @@ def _假设备(monkeypatch, 库, 页面们):
     monkeypatch.setattr(换, "_是主世界主页", lambda *_: True)
     monkeypatch.setattr(换, "_读文字", lambda *_: [("设置", (633, 48))])
     monkeypatch.setattr(换, "_关闭", lambda _: 点.append("关"))
-    monkeypatch.setattr(换, "_原文", lambda _上, _图, 区, 倍=1.5: 页面们["名片" if 区 == 换.SCID条区域 else "名单"])
+    monkeypatch.setattr(换, "_原文", lambda _上, _图, 区, 倍=1.5: 页面们["名片"])
+    monkeypatch.setattr(换, "_看换号页", lambda _: 页面们["名单"])
+    monkeypatch.setattr(换, "_关名单", lambda _: 点.append("关名单") or True)
     return 换, 点, NS(数据库=库, 设置=None, 脚本延时=lambda *_: None, 点击已确认安全按钮=lambda x, y: 点.append((x, y)),
                     鼠标=NS(_设备=NS(滑动=lambda *_: 点.append("滑"))), 置脚本状态=lambda *_: None)
 
 
 def test_点到_先认清现在是谁_再点对的那张卡(monkeypatch, 库):
     隔.按标签绑定(甲标, "AlphaKing", 数据库=库)
-    换, 点, 上下文 = _假设备(monkeypatch, 库, {"名片": [("AlphaKing", (388, 107)), (甲标, (399, 125))], "名单": 名单文字})
+    换, 点, 上下文 = _假设备(monkeypatch, 库, {"名片": [("AlphaKing", (388, 107)), (甲标, (399, 125))], "名单": _切换页()})
     assert 换.点到(上下文, {"显示名": "BetaAlt", "标签": 乙标}) == "点了"
-    assert 点[-1] == (577, 190) and "关" not in 点
+    assert 点[-1] == (529, 207) and "关" not in 点
     assert [号["名"] for 号 in 隔.没进去过的()] == ["BetaAlt"]
     assert 隔.当前账号信息()["大本营"] == 16 and 隔.称呼(隔.当前账号信息()) == "16 本的号（UID 尾号 Q9YR）"
     点.clear()
     assert 换.点到(上下文, {"显示名": "AlphaKing", "标签": 甲标}) == "已经是了" and 点[-1] == "关"
     点.clear()
     assert 换.点到(上下文, {"显示名": "不存在", "大本营": 3}) == "没找到"
-    assert 换.名单关闭钮 in 点 and all(落点 == "关" or 落点 == "滑" or 落点[1] < 540 for 落点 in 点)
+    assert "关名单" in 点 and "滑" in 点 and all(isinstance(落点, str) or 落点[1] < 540 for 落点 in 点)
 
 
 def test_没绑超级细胞账号_不点双箭头(monkeypatch, 库):
-    换, 点, 上下文 = _假设备(monkeypatch, 库, {"名片": [], "名单": 名单文字})
+    换, 点, 上下文 = _假设备(monkeypatch, 库, {"名片": [], "名单": _切换页()})
     assert 换.点到(上下文, {"显示名": "BetaAlt"}) == "打不开" and 换.换号按钮 not in 点
 
 

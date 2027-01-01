@@ -32,7 +32,7 @@ from pathlib import Path
 默认实例 = "Tiramisu64"
 
 # 全局键（bst.<键>）与实例键（bst.instance.<实例>.<键>）的白名单与允许值。
-允许的全局键 = {"mute_all_instances": {"0", "1"}}
+允许的全局键 = {"mute_all_instances": {"0", "1"}, "enable_adb_access": {"1"}}      # ADB 只准打开，不准关
 允许的实例键 = {
     "android_sound_while_tapping": {"0", "1"},
     "max_fps": {"30", "60"},
@@ -129,6 +129,35 @@ def 换帧率(省电: bool, 记着: str = "", 路径: Path = 默认配置路径,
         return None
     写入([("max_fps", 要, 实例)], 路径, 检查运行=检查运行)
     return 现
+
+
+def ADB关着(路径: Path = 默认配置路径) -> bool:
+    """设置文件写着 ADB 关了。读不到、没有这一行都当作没关。"""
+    try:
+        return 读取值(Path(路径).read_text(encoding="utf-8"), "enable_adb_access") == "0"
+    except OSError:
+        return False
+
+
+def 打开ADB(路径: Path = 默认配置路径, *, 检查运行=True) -> bool:
+    """程序自己重开模拟器时调用（BlueStacks 要关着）。返回 True＝刚把它打开。
+
+    BlueStacks 开机超过 90 秒，会自己清一遍桌面和谷歌服务，做完把 ADB 关掉（Player.log 的 checkLauncherReady，
+    2026-12-31 和 2027-01-01 两次都是电脑太挤时）。ADB 一关，程序就再也点不到游戏。
+    """
+    if not ADB关着(路径):
+        return False
+    写入([("enable_adb_access", "1", None)], 路径, 检查运行=检查运行)
+    return True
+
+
+def 保证ADB开着() -> bool:
+    """程序自己重开模拟器以前叫一次：之前一直连得上，说明 ADB 本来就是开的。改不成不影响重开。"""
+    try:
+        return sys.platform == "darwin" and 打开ADB()
+    except Exception:
+        记录当前异常()
+        return False
 
 
 def 静音更改(实例: str = 默认实例) -> list[tuple[str, str, str | None]]:

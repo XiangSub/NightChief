@@ -1168,7 +1168,7 @@ class 进攻任务(英雄技能Mixin, 法术Mixin, 兵栏配兵Mixin, 战斗结�
             return False
 
     @classmethod
-    def 空军先后(cls, 项: dict, 先下的: tuple[int, int] = (0, 0)) -> tuple[int, int]:
+    def 空军先后(cls, 项: dict, 先下的: tuple[int, int] = (0, 0), 攻城先: bool = False) -> tuple[int, int]:
         """空军集中一边打时的下场先后；``先下的`` 见 ``_学着挑先后``。"""
         名 = str(项.get("名称") or "")
         类别 = 项.get("类别")
@@ -1179,7 +1179,7 @@ class 进攻任务(英雄技能Mixin, 法术Mixin, 兵栏配兵Mixin, 战斗结�
         if 类别 == "兵种" and cls._是大型飞行兵(项):
             return (0, 1)
         if 类别 == "攻城器械":
-            return (1, 0)
+            return (0, -1) if 攻城先 else (1, 0)
         if 类别 == "兵种":
             return (2, 0)
         if 类别 == "未知":
@@ -1217,6 +1217,31 @@ class 进攻任务(英雄技能Mixin, 法术Mixin, 兵栏配兵Mixin, 战斗结�
             记录当前异常()
             上下文.本场下兵顺序 = "王殿后"
             return 0, 0
+
+    @staticmethod
+    def _学着挑攻城先后(上下文: 任务上下文, 兵栏清单: list[dict]) -> bool:
+        """攻城机器先下去挡火力，还是跟在龙和气球后面（rc407）：返回 True＝先下。没带、没开学习的照原来跟着下。"""
+        from 模块.学习 import 战斗学习
+
+        台们 = [str(项.get("名称") or "") for 项 in 兵栏清单 if 项.get("类别") == "攻城器械"]
+        上下文.本场攻城机器 = 台们[0].removesuffix(".bmp").removeprefix("兵种_") if 台们 else ""
+        上下文.本场攻城先后 = "攻城跟着" if 台们 else ""
+        try:
+            if not 台们 or getattr(getattr(上下文, "设置", None), "自动试打法", False) is not True or (脑 := 战斗学习.脑子()) is None:
+                return False
+            from 任务流程.主世界打鱼 import 战斗档案
+
+            名, _, 说明 = 战斗学习.挑(
+                脑, {名: 战斗学习.攻城做法(名) for 名 in 战斗学习.攻城先后们}, 正式=战斗档案.正式场(上下文),
+                说过=战斗学习.上次说要改(战斗档案.当前账号键()), 练手=getattr(上下文, "_仓库满了只练手", False) is True)
+            上下文.本场攻城先后 = 名
+            if 说明:
+                上下文.置脚本状态(f"自主学习：攻城机器【{'先下' if 战斗学习.攻城先后们[名] else '跟着下'}】；{说明}")
+            return bool(战斗学习.攻城先后们[名])
+        except Exception:
+            记录当前异常()
+            上下文.本场攻城先后 = "攻城跟着"
+            return False
 
     @staticmethod
     def _是否重型空军单侧展开兵种(上下文: 任务上下文, 兵栏项: dict) -> bool:
@@ -2061,6 +2086,7 @@ class 进攻任务(英雄技能Mixin, 法术Mixin, 兵栏配兵Mixin, 战斗结�
             空军英雄殿后 = self._这场王殿后(上下文, 兵栏清单)
         elif 空军英雄殿后:
             先下的 = self._学着挑先后(上下文, 兵栏清单)
+        攻城先 = self._学着挑攻城先后(上下文, 兵栏清单) if 空军英雄殿后 else False
         龙先球后 = not 空军英雄殿后 and getattr(上下文, "本场下兵顺序", "") == "龙先球后"
         if getattr(上下文, "本场地面打法", None) is None:       # 小村子挑目标时已经定好了
             self._这场地面怎么下(上下文, 兵栏清单, 空军为主)
@@ -2103,7 +2129,7 @@ class 进攻任务(英雄技能Mixin, 法术Mixin, 兵栏配兵Mixin, 战斗结�
             序号, 项 = 项目
             竞赛优先 = 0 if self._规范下兵单位名(项.get("名称")) in 竞赛关键单位 else 1
             if 空军英雄殿后:
-                return (竞赛优先, self.空军先后(项, 先下的), 序号)
+                return (竞赛优先, self.空军先后(项, 先下的, 攻城先), 序号)
             if 地面分波次:
                 return (竞赛优先, self._地面波次优先级(项), 序号)
             if 肉盾先走 and self._是肉盾(项):
@@ -2135,8 +2161,9 @@ class 进攻任务(英雄技能Mixin, 法术Mixin, 兵栏配兵Mixin, 战斗结�
             )
         elif 空军英雄殿后:
             上下文.置脚本状态(
-                f"空军下兵顺序：{'野蛮人之王先探路，' if 先下的[0] else ''}{'龙先下、气球兵跟着' if 先下的[1] else '气球兵先下、龙跟着'}，"
-                f"攻城器械和其他兵随后，{'其他王' if 先下的[0] else '王'}最后跟进；"
+                f"空军下兵顺序：{'野蛮人之王先探路，' if 先下的[0] else ''}{'攻城机器先下，' if 攻城先 else ''}"
+                f"{'龙先下、气球兵跟着' if 先下的[1] else '气球兵先下、龙跟着'}，"
+                f"{'' if 攻城先 else '攻城器械和'}其他兵随后，{'其他王' if 先下的[0] else '王'}最后跟进；"
                 f"槽位{','.join(str(槽位) for 槽位 in 新兵栏顺序 if 槽位 is not None)}"
             )
         elif 新兵栏顺序 != 原兵栏顺序:

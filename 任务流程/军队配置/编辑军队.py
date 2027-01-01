@@ -375,8 +375,37 @@ def _有等级角标(卡片灰度: np.ndarray) -> bool:
     return 角.size > 0 and float(角.std()) >= 30.0
 
 
+攻城大卡区域 = (10, 355, 795, 575)
+攻城大卡最低分 = 0.85                   # 实机 8 种、彩色和灰色都 ≥ 0.99，认成别的最高 0.61
+_攻城大卡缓存: dict[str, np.ndarray | None] = {}
+
+
+def 查找攻城大卡(图像, 名称: str, *, 要解锁的: bool = True) -> tuple[tuple[int, int], float] | None:
+    """攻城列表里的卡片比兵种卡大一倍多。以前拿兵种卡的模板去比，一张都认不出，就说「列表没有打开」，
+    27 次里跳过了 27 次，攻城机器一直没带上（rc407，用户 2027-01-01）。带满了变灰，样子不变，照样认得。"""
+    if 名称 not in _攻城大卡缓存:
+        根 = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        路径 = os.path.join(根, "img", "军队卡片", "攻城大卡", f"{名称}.png")
+        _攻城大卡缓存[名称] = cv2.imdecode(np.fromfile(路径, np.uint8), cv2.IMREAD_GRAYSCALE) if os.path.isfile(路径) else None
+    模板 = _攻城大卡缓存[名称]
+    if 模板 is None or not isinstance(图像, np.ndarray) or 图像.shape[:2] != (600, 800):
+        return None
+    左, 上, 右, 下 = 攻城大卡区域
+    _, 分, _, (x, y) = cv2.minMaxLoc(cv2.matchTemplate(
+        cv2.cvtColor(图像[上:下, 左:右], cv2.COLOR_BGR2GRAY), 模板, cv2.TM_CCOEFF_NORMED))
+    if 分 < 攻城大卡最低分:
+        return None
+    x, y = x + 左, y + 上
+    # 卡片底下那条写着占几格（白色的 1）；没解锁的是一片平的灰
+    if 要解锁的 and int((图像[y + 150:y + 174, x + 25:x + 80].min(axis=2) > 190).sum()) < 10:
+        return None
+    return (x + 模板.shape[1] // 2, y + 模板.shape[0] // 2), float(分)
+
+
 def 查找兵种卡片(图像, 名称: str) -> tuple[tuple[int, int], float] | None:
     """在列表区域里找该单位完整可见的卡片，返回 (点击点=头像中心, 分数)。"""
+    if 名称 in 兵种资料.攻城列表 and (大卡 := 查找攻城大卡(图像, 名称)) is not None:
+        return 大卡
     模板列表 = 读取卡片模板(名称)
     if not 模板列表:
         return None
@@ -413,6 +442,8 @@ def 分区单位(区: str) -> tuple[str, ...]:
 
 def 列表已打开(图像, 区: str = "兵种") -> bool:
     """底部列表里至少认出一张该分区的已知卡片，才算列表已打开。"""
+    if 区 == "攻城" and any(查找攻城大卡(图像, 名, 要解锁的=False) for 名 in 兵种资料.攻城列表):
+        return True
     return any(查找兵种卡片(图像, 名) for 名 in 分区单位(区) if 读取卡片模板(名))
 
 
@@ -1195,7 +1226,12 @@ class 编辑军队任务(基础任务):
                 上下文._攻城列表认不出 = True
             上下文.置脚本状态(f"自动配兵：{区}列表没有打开，跳过{区}")
             return None
-        可用 = self._扫描可用(区, list(单位))
+        带满一种 = 区 == "攻城" and not 精确 and not 确认关键
+        if 带满一种:                    # 想带的没解锁，就照同一路的替补挑一台，别空着手去
+            单位 = dict.fromkeys(预设.攻城先后(next(iter(单位), ""), self._这套是空军()), 1)
+        可用 = self._扫描可用(区, list(单位), **({"找到一个就好": True} if 带满一种 else {}))
+        if 带满一种 and 可用:
+            可用, 单位 = 可用[:1], {可用[0]: 上限}
         self._收起列表()
         缺少 = [名 for 名 in 单位 if 名 not in 可用]
         if 缺少:
@@ -1716,11 +1752,19 @@ class 编辑军队任务(基础任务):
             if not self._滑动列表(600, 300):
                 return
 
-    def _扫描可用(self, 区: str, 名称列表: list[str]) -> list[str]:
+    def _这套是空军(self) -> bool:
+        try:
+            return 预设.是空军((self._期望配置() or {}).get("兵种") or {})
+        except Exception:
+            记录当前异常()
+            return False
+
+    def _扫描可用(self, 区: str, 名称列表: list[str], 找到一个就好: bool = False) -> list[str]:
+        """``找到一个就好``：名称列表照想要的先后排，最想要的那个看到了就不用再翻页。"""
         可用 = set()
         for _, 图 in self._逐页():
             可用 |= {名 for 名 in 名称列表 if 名 not in 可用 and 查找兵种卡片(图, 名)}
-            if len(可用) == len(名称列表):
+            if len(可用) == len(名称列表) or (找到一个就好 and 名称列表[0] in 可用):
                 break
         return [名 for 名 in 名称列表 if 名 in 可用]
 

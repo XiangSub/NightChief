@@ -235,6 +235,11 @@ class ADB屏幕:
         except ADB错误 as 异常:
             raise 图像获取失败(f"ADB 截图失败：{异常}") from 异常
 
+    def 获取原图cv(self, *, 强制刷新: bool = True):
+        """没缩放过的整张截图。安卓自己的面板（Supercell ID 的小窗）字很小，缩到 800×600 就糊了。"""
+        self.获取屏幕图像cv(0, 0, 8, 8, 强制刷新=强制刷新)
+        return self._原始截图缓存.copy()
+
     def 安全清理(self):
         self.是否已绑定 = False
         self._原始截图缓存 = None

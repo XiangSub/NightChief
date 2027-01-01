@@ -60,7 +60,7 @@ class 预设测试(unittest.TestCase):
         设置 = SimpleNamespace(是否自动配置军队=True, 阵容预设="飞龙龙骑士空军")
         配置 = 编.期望配置(设置)
         self.assertEqual(set(配置), {"兵种", "法术", "攻城"})
-        self.assertEqual(配置["攻城"], {"攻城飞艇": 1})
+        self.assertEqual(配置["攻城"], {"攻城气球": 1})
         自定义 = SimpleNamespace(
             是否自动配置军队=True, 阵容预设=预设.自定义, 配兵兵种=["野蛮人"], 配兵法术=[], 配兵攻城="攻城钻机",
         )
